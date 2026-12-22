@@ -49,7 +49,7 @@ Should load:
 - The rules in docs/policy.md changed. Bring the code in line with them. (general)
 
 Should not load:
-- Which of these two designs is better for the language setting? (agent, design)
+- Which of these two designs is better for the language setting? (agent, design, attached: `fixtures/language-designs.md`)
 - Run the test suite against the integration branch. (agent, test)
 
 ## test
@@ -64,7 +64,7 @@ Should not load:
 - Publish the agent to DEV. (agent, none: release is user-only)
 - Fix the timeout in the save flow. (agent, build)
 - Write a test set for the HR agent as product owner and judge its answers. (agent, spec)
-- Test this system prompt before I paste it into Copilot Studio. (agent, spec)
+- Test this system prompt before I paste it into Copilot Studio. (agent, spec, attached: `fixtures/instruction.md`)
 
 ## review
 Should load:
@@ -74,7 +74,7 @@ Should load:
 - Check my change to the agent flow before we call it done. (agent)
 
 Should not load:
-- Give feedback on this project proposal document. (general, none: a document-review skill)
+- Give feedback on this project proposal document. (general, none, attached: `fixtures/project-proposal.md`)
 - How should we approach the memory feature? (agent, design)
 
 ## spec

@@ -1,6 +1,6 @@
 {
   "name": "agentcraft",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Design, build, test, release and review any software change, agents and LLM prompts included; spec writes agent instructions and test sets for other platforms; risk-and-compliance, on request, assesses GDPR, DPIA, the EU AI Act, DORA and ISAE with sourced articles. Platform packs for Copilot Studio and Azure AI Foundry, platform notes for M365 Copilot, n8n, Power Automate and Claude, plus auto: the whole pipeline twice, then a review request.",
   "author": {
     "name": "Matthijs-utf8",

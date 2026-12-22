@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 3.1.1 (2026-12-22)
 
-- The READMEs give a rule for `CLAUDE.md` that makes the skills load on ordinary code questions. No skill text changes.
+- The READMEs give a rule for `CLAUDE.md` that makes the skills load on ordinary code questions.
+- No skill text changes.
 
 ## 3.1.0 (2026-12-22)
 
