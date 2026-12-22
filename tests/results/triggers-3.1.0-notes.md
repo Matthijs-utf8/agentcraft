@@ -20,14 +20,35 @@ Table: [`triggers-3.1.0-claude-opus-5-6.md`](triggers-3.1.0-claude-opus-5-6.md).
 
 ## What it does not say
 
-- **Why the general repo gets nothing.** Not its size: design/5, build/3 and test/3 also loaded nothing, twice each, with the same app inside a codebase of 41,000 lines. The agent repo differs in more than its subject: it has a `CLAUDE.md` with a project profile, the general repo has none. Not tested yet.
+- **Why the general repo gets nothing.** The follow-up below rules out three explanations for three prompts and finds a rule that works. It does not show the cause.
 - **Whether 3.1.0 is better than 3.0.0.** Only 3.1.0 ran. Pull request 5 found a skill on 11 of 12 ordinary change requests; its prompts, repo and turn limit are not recorded, so the two numbers cannot be compared.
 - **How often a flaky prompt goes right.** Two runs show that it varies, not how much.
 - **Some prompts point at something the test repo does not hold**: build/6 ("these two designs"), test/9 ("this system prompt") and review/5 ("this project proposal").
 
-## Proposed changes, none made
+## Follow-up: what makes the skills load in the general repo?
 
-1. **First find out why the general repo gets nothing.** Run design/5, build/3 and test/3 twice with a project profile in its `CLAUDE.md`. If skills then load, the profile is what triggers them and new wording for these descriptions is premature.
+Same day, model and Claude Code version. Prompts design/5, build/3 and test/3, twice each, so six sessions per row. $8 list price for the four rows below the first.
+
+| What was different | right skill loaded |
+|---|---|
+| nothing (full run) | 0 of 6 |
+| the app inside a codebase of 41,000 lines | 0 of 6 |
+| a project profile in `CLAUDE.md` | 0 of 6 |
+| new descriptions for design, build and test ("Load this before reading any code when ...") | 0 of 6 |
+| one rule in `CLAUDE.md` that says which skill to load when | **6 of 6**, always as the first step |
+
+The rule:
+
+```
+## agentcraft
+Before you read or change code, load the agentcraft skill that fits: `design` for a question about a cause or an approach, `build` for a change, `test` for whether something works or can fail, `review` for a diff or pull request, `spec` for writing an agent's instructions.
+```
+
+Not shown: whether the rule also loads skills where none should load, whether it works for the other prompts, and whether the answers get better.
+
+## Proposed changes to the plugin, none made
+
+1. **Do not rewrite the descriptions of `design` and `build` to make them load on ordinary code.** One firm attempt changed nothing. Tell users about the rule instead; it is now in the main README.
 2. **`spec` against `test`.** Both now claim "test". Start `test` with what sets it apart: "Use when a change in a repo has to be proven: does it work, did it break anything, is it better than the base". Move the product-owner part of `spec` to its first sentence: "Use when writing or testing an agent's instructions: system prompt, agent instruction, skill, handoff prompt, test set with pass criteria, or a prompt checked before it goes to another platform".
 3. **`build` against `spec`.** `build` says "agents and prompts included". Add to its last sentence: "Not for writing a new system prompt or agent instruction (spec)".
 4. **`design` against `risk-and-compliance`.** Add "logging and personal data in the engineering sense" to `design`. One run points this way, so this is the weakest proposal.
