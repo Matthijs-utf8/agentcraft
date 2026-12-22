@@ -1,6 +1,6 @@
 ---
 name: build
-description: Use before the first edit whenever code, a flow or a prompt in a repo is going to change - "fix this", "make it faster", "add X", "improve it", a complaint to solve, or an agreed design to implement. Small changes too, agents and prompts included. Checks whether the change repairs the cause or adds one more patch, keeps it lean, and lists what must change with it (callers, siblings, tests, docs, stored state). Not for only choosing an approach (design), only proving a result (test) or writing a new system prompt or agent instruction (spec).
+description: Use before the first edit whenever code, a flow or a prompt in a repo is going to change - "fix this", "make it faster", "add X", "improve it", a complaint to solve, or an agreed design to implement. Small changes too, agents and prompts included. Checks whether the change repairs the cause or adds one more patch, keeps it lean, and lists what must change with it (callers, siblings, tests, docs, stored state). Not for only choosing an approach (design) or only proving a result (test).
 ---
 
 # Build

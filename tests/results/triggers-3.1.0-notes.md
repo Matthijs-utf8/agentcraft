@@ -57,10 +57,20 @@ The flaky one is review/5: feedback on a proposal document loaded `design` in on
 
 Not shown: whether skills load too often (three prompts are a thin basis, and none is a plain question such as "what does this function do?"), whether the rule helps in the agent repo, and whether the answers get better.
 
-## What changed after this run
+## New descriptions tried: no gain
 
-1. **`design` and `build` were not rewritten to make them load on ordinary code.** One firm attempt changed nothing. Both READMEs give the rule instead.
-2. **3.1.1 redraws four boundaries in the descriptions.** `test` now starts with proving a change in a repo, `spec` claims testing an agent's instructions, `build` leaves writing a new instruction to `spec`, and `design` claims logging and personal data as engineering questions. The last one rests on one run, so it is the weakest.
-3. **build/6, test/9 and review/5 now come with the text they point at.** Their results above are from before that and cannot be compared with a later run.
+On the same day `spec`, `test`, `build` and `design` got descriptions with sharper boundaries: `spec` for testing an agent's instructions, `test` for proving a change in a repo, writing a new instruction with `spec` and not `build`, logging and personal data with `design`. All 29 agent prompts ran again, twice each, on the same model and Claude Code version (58 sessions, $19.94 list price; [table](triggers-3.1.1-draft-descriptions.md)). The pass rule was fixed beforehand.
 
-**The new descriptions have not been measured.** To measure them, run the 29 agent prompts again (58 sessions, about $19 list price) and compare per prompt with the table of 3.1.0. When a prompt gets worse, find the cause by trying the four descriptions one at a time; each has its own commit, except `spec` and `test`, which share one because they divide one boundary.
+| | 3.1.0 | new descriptions |
+|---|---|---|
+| test/8 and spec/4: `spec` loads instead of `test` (3 of 4 needed) | 0 of 4 | 0 of 4 |
+| the 27 comparable prompts: runs that went right | 33 of 54 | 35 of 54 |
+| prompts that lost a run (three or more counts as worse) | | 3: build/1, test/2, test/7 |
+| prompts that gained a run | | 5: design/1, design/2, build/2, spec/1, risk-and-compliance/8 |
+
+Gains and losses of one run in two are what chance gives. The prompts the change was meant for did not move: `test` still loads for a test set, `risk-and-compliance` or nothing for logging, and `build` still loads before `spec` for a new instruction. So **the descriptions went back to those of 3.1.0.** With the firm attempt above, that is twice that rewriting descriptions changed nothing.
+
+Two things did change:
+
+- **build/6, test/9 and review/5 now come with the text they point at.** Results from before and after that cannot be compared for these three. With the text, build/6 and test/9 still fail in both runs.
+- **Not tried yet:** the rule in `CLAUDE.md` in the agent repo. It worked in the general repo, and it can name who writes a test set.

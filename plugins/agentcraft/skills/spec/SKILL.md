@@ -1,6 +1,6 @@
 ---
 name: spec
-description: Use when writing, rewriting, shortening or testing the instructions of an agent - a system prompt, agent instruction, skill, handoff prompt or build spec for another platform (Copilot Studio, Microsoft 365 Copilot, Foundry, n8n, Power Automate, Claude Code). Testing here means checking a prompt before it goes there, or judging an agent as product owner with a test set and pass criteria. Not for the system around it (design), implementing in a repo (build) or proving a change works against the base (test).
+description: Use when writing, rewriting or shortening a system prompt, agent instruction, skill, handoff prompt or build spec for another platform (Copilot Studio, Microsoft 365 Copilot, Foundry, n8n, Power Automate, Claude Code), and when testing an agent as product owner - test set, pass criteria, judging its answers. Spec fixes what the agent must do and say. Not for the system around it (design), implementing in a repo (build) or proving a change works against the base (test).
 ---
 
 # Spec

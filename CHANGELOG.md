@@ -3,7 +3,7 @@
 ## 3.1.1 (2026-12-22)
 
 - The READMEs give a rule for `CLAUDE.md` that makes the skills load on ordinary code questions.
-- Clearer boundaries in four descriptions, because the wrong skill sometimes loaded: `spec` tests an agent's instructions and `test` proves a change in a repo; writing a new instruction belongs to `spec`, not `build`; logging and personal data as engineering questions belong to `design`. Not measured yet. The skills themselves are unchanged.
+- No skill text changes.
 
 ## 3.1.0 (2026-12-22)
 

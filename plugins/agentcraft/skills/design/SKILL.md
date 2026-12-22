@@ -1,6 +1,6 @@
 ---
 name: design
-description: Use before writing code for a feature, a bug whose cause is unclear, or a change that touches several parts, and whenever asked how to approach something, why something happens, or which option is better, logging and personal data in the engineering sense included. Any codebase - web apps, data pipelines, agents, prompts, Copilot Studio, Foundry. Produces a design note, then hands over to build. Not for writing prompt text or an agent's spec (spec) or reviewing finished work (review).
+description: Use before writing code for a feature, a bug whose cause is unclear, or a change that touches several parts, and whenever asked how to approach something, why something happens, or which option is better. Any codebase - web apps, data pipelines, agents, prompts, Copilot Studio, Foundry. Produces a design note, then hands over to build. Not for writing prompt text or an agent's spec (spec) or reviewing finished work (review).
 ---
 
 # Design
