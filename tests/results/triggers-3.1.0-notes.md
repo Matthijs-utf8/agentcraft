@@ -57,12 +57,10 @@ The flaky one is review/5: feedback on a proposal document loaded `design` in on
 
 Not shown: whether skills load too often (three prompts are a thin basis, and none is a plain question such as "what does this function do?"), whether the rule helps in the agent repo, and whether the answers get better.
 
-## Proposed changes to the plugin, none made
+## What changed after this run
 
-1. **Do not rewrite the descriptions of `design` and `build` to make them load on ordinary code.** One firm attempt changed nothing. Tell users about the rule instead; it is now in the main README.
-2. **`spec` against `test`.** Both now claim "test". Start `test` with what sets it apart: "Use when a change in a repo has to be proven: does it work, did it break anything, is it better than the base". Move the product-owner part of `spec` to its first sentence: "Use when writing or testing an agent's instructions: system prompt, agent instruction, skill, handoff prompt, test set with pass criteria, or a prompt checked before it goes to another platform".
-3. **`build` against `spec`.** `build` says "agents and prompts included". Add to its last sentence: "Not for writing a new system prompt or agent instruction (spec)".
-4. **`design` against `risk-and-compliance`.** Add "logging and personal data in the engineering sense" to `design`. One run points this way, so this is the weakest proposal.
-5. **Give build/6, test/9 and review/5 something to point at** in the test repos before the next run.
+1. **`design` and `build` were not rewritten to make them load on ordinary code.** One firm attempt changed nothing. Both READMEs give the rule instead.
+2. **3.1.1 redraws four boundaries in the descriptions.** `test` now starts with proving a change in a repo, `spec` claims testing an agent's instructions, `build` leaves writing a new instruction to `spec`, and `design` claims logging and personal data as engineering questions. The last one rests on one run, so it is the weakest.
+3. **build/6, test/9 and review/5 now come with the text they point at.** Their results above are from before that and cannot be compared with a later run.
 
-Change one description at a time and run the same prompts on the old and the new text.
+**The new descriptions have not been measured.** To measure them, run the 29 agent prompts again (58 sessions, about $19 list price) and compare per prompt with the table of 3.1.0. When a prompt gets worse, find the cause by trying the four descriptions one at a time; each has its own commit, except `spec` and `test`, which share one because they divide one boundary.
