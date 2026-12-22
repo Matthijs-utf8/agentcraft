@@ -1,0 +1,21 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  actions:
+    - kind: InvokeAIBuilderModelAction
+      id: intent
+      input: {binding: {text: =System.Activity.Text}}
+      output: {binding: {predictionOutput: Topic.Intent}}
+      aIModelId: prompts/intent.md
+    - kind: ConditionGroup
+      id: route
+      conditions:
+        - id: question
+          condition: =Topic.Intent.text = "question"
+          actions: [{kind: BeginDialog, id: q, dialog: Handbook}]
+        - id: document
+          condition: =Topic.Intent.text = "document"
+          actions: [{kind: BeginDialog, id: d, dialog: BuildDocument}]
+      elseActions:
+        - {kind: BeginDialog, id: other, dialog: Handbook}

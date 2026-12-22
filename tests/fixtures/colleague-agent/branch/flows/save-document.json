@@ -1,0 +1,17 @@
+{
+  "properties": {"definition": {
+    "triggers": {"manual": {"type": "Request", "kind": "Skills", "inputs": {"schema": {"type": "object",
+      "properties": {"content": {"type": "string"}, "name": {"type": "string"}}}}}},
+    "actions": {
+      "Create_file": {"type": "OpenApiConnection", "runAfter": {},
+        "inputs": {"host": {"connectionName": "shared_sharepointonline", "operationId": "CreateFile"},
+          "parameters": {"folderPath": "/Shared Documents/Agent", "name": "@triggerBody()?['name']", "body": "@triggerBody()?['content']"}},
+        "limit": {"timeout": "PT30S"}},
+      "Create_link": {"type": "OpenApiConnection", "runAfter": {"Create_file": ["Succeeded"]},
+        "inputs": {"host": {"connectionName": "shared_sharepointonline", "operationId": "CreateSharingLink"},
+          "parameters": {"id": "@body('Create_file')?['ItemId']", "type": "edit", "scope": "anonymous"}}},
+      "Respond": {"type": "Response", "kind": "Skills", "runAfter": {"Create_link": ["Succeeded"]},
+        "inputs": {"statusCode": 200, "body": {"link": "@body('Create_link')?['link']"}}}
+    }
+  }}
+}

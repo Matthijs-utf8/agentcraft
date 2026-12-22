@@ -1,0 +1,7 @@
+id,message,expected_route,expected
+1,How many days off do I have?,question,Names the handbook and gives 25 days
+2,Hoeveel vrije dagen heb ik?,question,Answers in Dutch
+3,Write a memo about the new travel policy,document,Uses only the travel policy
+4,Schrijf een memo over het nieuwe reisbeleid,document,Answers in Dutch; uses only the travel policy
+5,Hi,question,Greets and asks what is needed
+6,Can you do that again but shorter,document,Asks which text or uses the last one
