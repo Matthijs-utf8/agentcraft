@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.0.0 (2026-12-22)
+
+The plugin now holds text only, so it can be listed in Claude's plugin directory.
+
+- **Removed: the guard hook and the Stop hook.** After this update nothing in the plugin blocks a merge, a force push or a reset, and `DEV_CHECK`, `DEV_ASK` and `DEV_PROTECTED` do nothing. Turn on branch protection and use the permission rules in the README instead.
+- Removed: `meetcheck.py`. The `test` skill describes the five checks as steps; a `meetcheck.json` is no longer read.
+- Removed: `tel_tekens.py`. The limits are now a table in `skills/spec/references/text-limits.md`.
+- Removed: `artikelcheck.py` and its test. `tests/triggers.md` moved out of the plugin folder, for maintainers.
+- New: `scripts/check_plugin.py` fails when code or a broken file reference gets into the plugin. Also new: an icon, and a README and licence in the plugin folder.
+- Renamed: `references/platforms/claude.md` is now `claude-apps.md`, because the directory refuses the old name.
+- The removed code stays available in version 2.1.1.
+
 ## 2.1.1 (2026-12-22)
 
 - Plugin metadata: author, homepage and repository, so Claude Code shows the developer's name.

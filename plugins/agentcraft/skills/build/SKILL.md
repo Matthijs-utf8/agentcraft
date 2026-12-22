@@ -24,7 +24,7 @@ When the repo's `CLAUDE.md` names a platform pack, or the repo is built on one, 
 7. **Fix all siblings you find, in the shared function,** not only the site in front of you, because the next sibling breaks one PR later.
 8. **No case ids, test phrases or client names** in code, prompts or instructions, because code that holds test phrases passes the tests and fails users.
 9. **Test instrumentation never reaches production data paths:** flags are stripped, case-insensitively, and test identities never write into real data, because a leaked flag corrupts real users' data.
-10. **Commit locally in small tested steps. Never push** from this skill (see `release`), because a push reaches shared environments others work in. This plugin's guard hook blocks the riskiest commands; its Stop hook runs the repo's level-1 checks before you may stop.
+10. **Commit locally in small tested steps. Never push** from this skill (see `release`), because a push reaches shared environments others work in. Run the repo's level-1 checks before you stop; nothing in this plugin runs them for you.
 
 ## When the change goes through a model
 

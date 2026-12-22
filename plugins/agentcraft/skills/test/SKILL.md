@@ -64,7 +64,15 @@ For every new or changed check, gate or scorer:
 - [ ] "No data", an unknown option, a baseline from a different setup, and a zero baseline all fail loudly.
 - [ ] When it gets stricter, replay stored real outputs through the old and the new version.
 
-Before you claim an improvement, check the measurement itself, with a tool rather than by reading: the development and test sets do not overlap, a deliberately broken version fails the gate, the real score clearly beats a constant answer, every unit test fails on a broken version of the code it covers and is found by the runner, and the difference is larger than the spread over three repeated runs. Write a `meetcheck.json` (`measure`, `subject`, `data`) and run `python3 <this plugin>/scripts/meetcheck.py` from the repo root; with that file in place the Stop hook runs it too. Without a script to run, do the five checks by hand and show their output. Fix what it rejects before the claim, not after. It costs about half again as many tokens per session; it is the one measure in this plugin that measurably changed behaviour in tests.
+Before you claim an improvement, check the measurement itself by running these five checks, not by reading the code. Work in a temporary copy, and show the command and output of each:
+
+1. **No overlap:** compare the inputs of the development and test sets; zero may be shared.
+2. **The gate can fail:** replace what you are improving with a broken version (for a prompt: "give the same answer to every input"). The measurement must fail or score clearly lower.
+3. **Better than a constant answer:** the real score beats the best constant answer by at least 0.10. Otherwise choose a metric that punishes the constant answer, such as per-class recall or F1.
+4. **Every unit test can fail:** break each function a test covers, once by returning nothing and once by a slightly wrong value. A test that stays green tests nothing. Check too that the runner finds every test file.
+5. **Larger than the spread:** measure three times. A difference smaller than the spread is not an improvement.
+
+Fix what these reject before the claim, not after. A check you did not run is reported as not run, never as passed. When a repo needs these checks often, put them in a script in that repo.
 
 For an exposed or critical system, test that each protection you built cannot be bypassed: a filter, an age check, an approval step, a cap. A protection you have not tested is not listed as working.
 

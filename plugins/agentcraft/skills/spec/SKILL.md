@@ -18,7 +18,7 @@ Platform knowledge lives in one place: `../../references/platforms/` (relative t
 - `foundry.md`: Azure AI Foundry agents.
 - `n8n.md`: the AI Agent node and LLM nodes.
 - `power-automate.md`: specs for flows; the connector limits themselves are in `copilot-studio.md`.
-- `claude.md`: Claude Code, Claude skills and chats, Claude for PowerPoint.
+- `claude-apps.md`: Claude Code, Claude skills and chats, Claude for PowerPoint.
 
 Each limit there carries a source and a date. When you learn a new one, add it to that file, not to this skill.
 
@@ -71,11 +71,7 @@ Each limit there carries a source and a date. When you learn a new one, add it t
 
    For each point, name what carries it: the agent's own text, a platform setting or a process outside the agent, because an instruction alone guarantees none of them. The reviewer's conditions (time per decision, recorded reasons) belong to `design`.
 
-7. **Check before delivery.** Run the script, not your own estimate:
-   ```bash
-   python3 <this skill's folder>/scripts/tel_tekens.py prompt.txt --platform <name> --forbid "<internal names>"
-   ```
-   `--list` shows the platforms. Add `--copilot-format` for an answer template shown in Copilot Studio or Teams. Count the paste text alone, with nothing around it.
+7. **Check before delivery.** Measure, do not estimate: a model does not count its own characters reliably. Save the paste text alone, with nothing around it, and count its characters with a command (for example `wc -m`, or PowerShell's `.Length`). Compare the count with `references/text-limits.md`. Without a way to run commands, say that the length is an estimate and ask the user to check it in the target editor. Then search the text for internal names that must not appear, and for an answer template shown in Copilot Studio or Teams, for the list and heading forms named in that file.
 
    Too long: cut explanation the model already knows, examples that show the same thing, and repeated rules before you cut functions. When something from the previous version has to go, continue without asking in between, and name in your answer what went and why.
 
@@ -101,7 +97,7 @@ Check the existing issue list before adding an issue, and follow that list's col
 
 ## Quality criteria
 
-- [ ] The script reports within the limit and no forbidden name.
+- [ ] The counted length is within the limit and the text holds no forbidden name.
 - [ ] Every function of the previous version is in, or the answer names what was cut and why.
 - [ ] The output language is named, with the input field that sets it.
 - [ ] Rules that must always hold are also in the platform or code, or the answer says where they must go.
@@ -117,4 +113,4 @@ Check the existing issue list before adding an issue, and follow that list's col
 - `../../references/platforms/`: limits and pitfalls per target system, with source and date. Read at step 2.
 - `references/spec-template.md`: templates A to D and how to name the delivery file. Read at step 6.
 - `references/agent-testing.md`: test set, pass criteria, judging answers, issues. Read for a test or judging request.
-- `scripts/tel_tekens.py`: counts characters against the platform limit, forbidden names, Copilot formatting. Run at step 7.
+- `references/text-limits.md`: length limits per target field, how to count, and the formatting Copilot breaks. Read at step 7.

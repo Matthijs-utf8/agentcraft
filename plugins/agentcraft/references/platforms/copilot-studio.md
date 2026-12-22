@@ -136,4 +136,4 @@ Mode prod, in addition to the core checklist:
 
 ### Answer rendering in Copilot Studio and Teams
 
-- **Numbered lists restart their counter or show "1." everywhere, and indented bullets lose their bullet** (practice). Have the agent answer with bold lines as headings, bullets only at the top level, and numbers inside the heading text ("A1 Portfolio"). This is about what the agent writes, not the instruction itself. `skills/spec/scripts/tel_tekens.py --copilot-format` reports these forms in an answer template.
+- **Numbered lists restart their counter or show "1." everywhere, and indented bullets lose their bullet** (practice). Have the agent answer with bold lines as headings, bullets only at the top level, and numbers inside the heading text ("A1 Portfolio"). This is about what the agent writes, not the instruction itself. `skills/spec/references/text-limits.md` lists these forms.

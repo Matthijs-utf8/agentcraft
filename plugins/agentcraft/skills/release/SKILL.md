@@ -24,7 +24,7 @@ When the repo's `CLAUDE.md` names a platform pack, or the repo is built on one, 
 5. **Promote the same tested artifact.** Nothing is edited between test and prod, because an edit after testing ships untested.
 6. **A proven way back exists before prod changes,** because a copy nobody has restored may not restore.
 7. **Run `git push` as its own command,** because a push hidden in a chain escapes a look at what it sends. Never push the production branch directly.
-8. **The guard hook holds the hardest limits.** This plugin's hook blocks `gh pr merge`, `git reset --hard`, `git clean -f`, force pushes and pushes to the production branch, and asks the developer before commands that match the repo's production pattern (`DEV_ASK`). A blocked command is the developer's to run. Never work around the hook with another command, a script or an alias, because the hook is what makes this list hold. In a cloud session the repo's hooks and deny rules do not run; there branch protection and CODEOWNERS are the backstop, so say in the report that no hooks ran.
+8. **Hard limits hold without anyone watching.** Never run `gh pr merge`, `git reset --hard`, `git clean -f`, a force push or a push to the production branch, in any spelling and not through a script or alias. They are the developer's to run. This skill cannot enforce that, so check that branch protection covers the production branch, and report it when it does not or when you cannot see it. A command that a permission rule or a hook of the repo blocks stays blocked: never work around it.
 
 ## Mode dev
 
