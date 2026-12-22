@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.0 (2026-12-22)
 
 - **Foundation before patch.** `build` looks for earlier repairs of the same kind before the first edit, and builds or proposes the rule that replaces them. It also asks whether each new part needs to exist.
 - **`review` puts a missing foundation in its own block,** "Fundamental", with a proposal, what it replaces and what happens without it. An existing fault that the change runs into is now ranked by its harm instead of listed under "Out of scope".
