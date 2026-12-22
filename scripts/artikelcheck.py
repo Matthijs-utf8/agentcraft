@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Article check: every legal article in this skill's references has a source and a check date.
+"""Article check: every legal article in the risk-and-compliance references has a source and a check date.
 
 Usage:
     python3 artikelcheck.py                          # checks references/ against references/sources.md
@@ -24,7 +24,7 @@ import re
 import sys
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parent.parent
+SKILL = Path(__file__).resolve().parent.parent / "plugins/agentcraft/skills/risk-and-compliance"
 REFS = SKILL / "references"
 BRONNEN = REFS / "sources.md"
 STANDAARD_WET = {"dpia.md": "GDPR", "ai-act.md": "AI Act", "dora-isae.md": "DORA"}
