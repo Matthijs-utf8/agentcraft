@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.2.0 (unreleased)
+
+- **`review` starts with three traces,** each with a written result: does every promised protection, limit and setting hold; what do records from before the change hold and what happens to them; which other inputs share the cause.
+- **`review` rates a broken promise as at least important.** Small data today or another layer that limits the harm goes in the text of the finding and no longer lowers it to minor.
+- `build` looks for siblings by the cause, tries new reads on old records, and gives a shared rule one name, one place and a check that shows when someone goes round it.
+
 ## 3.1.1 (2026-12-22)
 
 - The READMEs give a rule for `CLAUDE.md` that makes the skills load on ordinary code questions.
