@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1 (2026-12-22)
+
+- Plugin metadata: author, homepage and repository, so Claude Code shows the developer's name.
+
 ## 2.1.0 (2026-12-22)
 
 First public version. Framework text in English (`framework/framework.md`).
