@@ -1,0 +1,17 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRedirect
+  id: main
+  actions:
+    - {kind: SendActivity, id: hello, activity: "I am going to write your document. This takes about a minute."}
+    - kind: InvokeAIBuilderModelAction
+      id: write
+      input: {binding: {request: =System.Activity.Text, sources: =Topic.Sources}}
+      output: {binding: {predictionOutput: Topic.Document}}
+      aIModelId: prompts/document-builder.md
+    - kind: InvokeFlowAction
+      id: save
+      flowId: flows/save-document.json
+      input: {binding: {content: =Topic.Document.text, name: =Topic.Name}}
+      output: {binding: {link: Topic.Link}}
+    - {kind: SendActivity, id: done, activity: "Your document is ready: {Topic.Link}"}

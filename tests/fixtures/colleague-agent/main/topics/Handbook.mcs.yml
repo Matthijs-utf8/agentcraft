@@ -1,0 +1,16 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRedirect
+  id: main
+  actions:
+    - kind: InvokeAIBuilderModelAction
+      id: plan
+      input: {binding: {question: =System.Activity.Text}}
+      output: {binding: {predictionOutput: Topic.Plan}}
+      aIModelId: prompts/search-planning.md
+    - kind: SearchAndSummarizeContent
+      id: answer
+      userInput: =Topic.Plan.text
+      variable: Topic.Answer
+      moderationLevel: Medium
+    - {kind: SendActivity, id: send, activity: "{Topic.Answer}"}

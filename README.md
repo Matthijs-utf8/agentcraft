@@ -103,7 +103,7 @@ Add a `CODEOWNERS` so that changes to tests and Claude's settings need their own
 - New platform limit: add it to the repo's constraints file. Add it to a pack only when it holds for any project on that stack.
 - New recurring failure: add it to the failure catalogue with the incident, described without names.
 - `python3 scripts/check_plugin.py` checks that the plugin holds only text and images, that every file it names exists, that no skill is empty, that `auto` still has all its hard limits and that both version numbers match. It runs on every pull request. `claude plugin validate` does not check the first. Changing a hard limit in `auto` means changing `AUTO_LIMITS` in the script too.
-- `tests/triggers.md` holds prompts that should and should not load each skill. Run them after changing a description.
+- `tests/triggers.md` holds prompts that should and should not load each skill, `release` and `auto` included; `tests/trigger_run.py` runs them. Run them after changing a description.
 
 ## Licence
 
