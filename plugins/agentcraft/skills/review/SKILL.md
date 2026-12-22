@@ -1,0 +1,145 @@
+---
+name: review
+description: Use when asked to review a diff, branch or pull request, to go through review comments, or to check a change before calling it done or opening a PR. Any codebase, agents and prompts included. Runs the code on odd inputs and checks every claim against the code. Not for reviewing plans or documents without code.
+---
+
+# Review
+
+Find what the author missed before users do. Review the code and its behaviour, not the author's summary. Run the code, don't only read it.
+
+Built on these failures (details in `../../references/failure-catalogue.md`, relative to this skill's folder): four rounds of static review missed five crashes that one run on odd inputs found; offline checks were green while review still found real bugs; PR bodies claimed checks, telemetry and gates that did not exist; every reviewed PR had 6 to 12 real findings, and unreviewed ones carried theirs into the release.
+
+## Platform pack
+
+When the repo's `CLAUDE.md` names a platform pack, or the repo is built on one, add the Review probes from `../../references/platforms/` (`copilot-studio.md`, `foundry.md`) to the checklist below.
+
+## Rules that always hold
+
+1. **The PR body, the commit messages and any agent's report are claims.** List them and check each against the code.
+2. **Run, don't only read,** because reading misses crashes that one odd input shows. Run the branch's code on concrete odd inputs: blank, whitespace, null, the wrong type, an impossible date, very long text, another language, data or sessions created before the change, a failing call.
+3. **Fresh eyes.** When reviewing your own work, give the review to a fresh subagent with the diff and the repo rules. Do not pass on your conclusions, because they steer the reviewer towards confirming them.
+4. **Verify each finding before reporting it.** Reproduce it, or mark it as a question, because an unverified finding costs the author time and trust in the review.
+5. **One line per finding, anchored to `path:line`,** with one severity:
+   - blocking: wrong behaviour, data loss, a security hole, a check that cannot fail;
+   - important: a likely bug or a missing test;
+   - minor: clarity or small cost.
+
+   An objection you cannot anchor is a question. Finding nothing is a valid result.
+
+   Report at most 5 minor findings, the ones that matter most, and say how many you left out, because a long tail of nits buries the real findings and keeps review rounds going.
+6. **Scope discipline.** Findings outside the change go under "Out of scope", one line each. They are not fixed in this PR, because a PR that grows during review cannot be reviewed.
+7. **Say what you ran and what you did not,** because an unrun check otherwise reads as passed.
+
+## Method
+
+1. **Read the repo rules, the diff against the merge base, the PR body and its earlier comments.** Write down every claim.
+2. **Run the cheap checks** (level 1 in `test`) on the branch, merged with the latest integration branch and with other open branches that touch the same files.
+3. **Read recent live failures** for the touched components: errors and alerts in test and prod. A review informed by the week's real incidents finds the design flaws that a diff alone hides.
+4. **Walk the checklist below.** For each "yes, there's a risk", write a probe and run it.
+5. **Check that each finding reproduces** on the branch and not on the base, unless it is pre-existing. Mark pre-existing findings as such.
+6. **Write the report.**
+
+A subagent brief for a fresh review has these parts:
+- the diff range;
+- the repo rules files, and the repo's `REVIEW.md` when it has one;
+- this skill's path, and the platform pack's path when one applies;
+- "run the code on odd inputs; report one line per finding with severity and `path:line`; at most 5 minor; say what you ran";
+- the PR body and the test report, labelled "claims to verify";
+- none of the author's own reasoning or conclusions.
+
+## Checklist
+
+**Root cause and generality**
+- Is the bug reproduced on the base, and does the fix act where the bad output is produced?
+- Would it fail on an input, language or case that is not in the tests? Are there case ids, test phrases, word lists on free text or client names in code, prompts or instructions?
+- Is this the second patch of the same kind, so that a mechanism is due? Does a heuristic already carry exceptions?
+
+**Reach**
+- Is every consumer of each changed value, key, code or state handled? Is every sibling with the same pattern fixed?
+- After a merge or consolidation, does each guard, contract, permission and cleanup still hold?
+- Were generated files regenerated rather than hand-edited? After an automatic merge, does each conditional sit in the right branch?
+
+**Error flow**
+- Does every new or changed call have a failure branch and a message the user can act on, with no raw error text?
+- Can each retry and fallback actually fire? Trace the failure value through every conversion and condition on its way.
+- Is failed told apart from empty, including errors inside success responses? Are retries keyed on a classified code?
+- Does one error code hide several causes? Is it split before the user's text changes?
+- Can the error handler or a validator crash? Does one bad item stop the batch?
+- Does every path give exactly one response within the time budget?
+- Do data and sessions created before the change still work?
+- Are alerts and logging off the critical path, deduplicated, and able to survive a later crash?
+
+**Limits, humans and permissions**
+- Is every write that may run twice (retry, second trigger) safe to repeat?
+- Does a value the change writes into another system trigger rules there (a status, a letter, a block), and was that checked for empty, unknown and error values?
+- Does a long task save progress after each item outside the agent, and does a restart resume without losing or redoing work?
+- Are loops and model runs capped in time, steps and tokens, in code, with a message when a cap is hit?
+- Is every permission enforced by the platform or code, not only by a prompt or convention? Could text in external input trigger an action the user did not mean?
+- Where a human approves, do they see what the proposal rests on, and does the step add judgement rather than routine?
+- Do logs and alerts stay free of user content and model text?
+- Can each action be traced to the agent that did it and on whose behalf? With more than one agent, does each handover carry its required fields with a completeness check, and does a stuck agent escalate?
+- For a system that decides or advises about people: can they learn about it, see, correct and object? Does the reviewer have the time and room to deviate?
+- Does the change move the system into a heavier impact zone without meeting that zone's requirements?
+- Does it make the system exposed (new external content, new outbound channel, wider data reach) without the security steps that brings?
+
+**When the change goes through a model**
+- Is the prompt the same size or smaller, or is the growth explained?
+- Is model output validated where it enters code? Can the model clear every warning a validator gives it? A warning it cannot fix only burns its retries.
+- Do examples or rubrics contradict the instructions?
+
+**Tests**
+- Were test cases, held-out sets, scorers or rubrics changed? Is each change justified by evidence, not by the branch failing them?
+- Did the tests change with the edit: cases expecting old behaviour, tests of removed features?
+- Was each new check seen failing on a planted fault? Does it report how many items it checked?
+- Was the measurement checked before an improvement was claimed: no overlap between sets, a broken version fails, the difference beyond the spread?
+- Does each new case fail on the base?
+- Is there a paired before/after against a baseline, like for like, with spread where a model runs? Was a scorer loosened in a way that hides the target regression?
+- Does every guardrail come with near-miss cases? Are checks run against real producer output?
+
+**Known issues and the bigger fix**
+- Are known issues this change closes removed, and adjacent ones named?
+- Is there a structural fix this should have been? One line; it does not expand the scope.
+
+**Security and privacy**
+- Which identities and credentials does it use? Who can read and run new components? Which resources do test and prod share?
+- What data is written where? Is test data isolated? Is any file found by name overwritten? Is external input treated as untrusted? Are irreversible actions confirmed? Are there secrets in code, prompts or the repo?
+- Are test details or client names in committed files against the repo rules?
+
+**Claims, platform, release**
+- Is every claim in the PR body, docs and comments true on the final commit?
+- Does the change break a documented platform constraint? Did it teach a new one that should be added?
+- Is the base branch right? Are there unrelated commits? Should a large mixed change be split?
+- Are manual steps, prod configuration and Windows safety covered?
+
+## Report
+
+```
+Verdict: ready | ready after the blocking fixes | not ready
+Ran:     <checks, probes, merged with what>
+Not run: <what, and why>
+
+blocking   path:line  problem. fix.
+important  path:line  problem. fix.
+minor      path:line  problem. fix.      (at most 5; n left out)
+question   path:line  what would settle it.
+
+Out of scope: <one line each>
+```
+
+Security and architecture findings may take a short paragraph instead of one line.
+
+## Receiving review
+
+- **Verify each comment against the code** before agreeing; change your position on an argument, never on pressure.
+- **Fix blocking items first.**
+- **Answer every point with the check or probe that proves the fix.** "Done" alone is not an answer.
+- A point you do not fix gets its reason, or goes to "Out of scope".
+
+## Quality criteria
+
+- [ ] Every claim in the PR body checked.
+- [ ] Code run on odd inputs; branch merged with the latest integration branch.
+- [ ] Every finding reproduced or marked as a question, with `path:line` and a severity.
+- [ ] At most 5 minor findings, with the number left out.
+- [ ] Out-of-scope items listed, not fixed.
+- [ ] Ran and not run stated.

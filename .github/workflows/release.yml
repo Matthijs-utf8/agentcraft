@@ -1,0 +1,19 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 plugins/agentcraft/tests/test_hooks.py
+      - run: python3 plugins/agentcraft/skills/risk-and-compliance/scripts/test_artikelcheck.py
+      - run: python3 plugins/agentcraft/skills/risk-and-compliance/scripts/artikelcheck.py
+      - run: python3 scripts/package_skills.py
+      - run: gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --notes "Skill zips for claude.ai. Claude Code users install from the marketplace; see README."
+        env: { GH_TOKEN: "${{ github.token }}" }
