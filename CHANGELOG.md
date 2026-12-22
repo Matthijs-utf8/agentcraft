@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The READMEs give a rule for `CLAUDE.md` that makes the skills load on ordinary code questions. No skill text changes.
+
 ## 3.1.0 (2026-12-22)
 
 - **Foundation before patch.** `build` looks for earlier repairs of the same kind before the first edit, and builds or proposes the rule that replaces them. It also asks whether each new part needs to exist.
