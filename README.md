@@ -103,7 +103,6 @@ Add a `CODEOWNERS` so that changes to tests and Claude's settings need their own
 - New platform limit: add it to the repo's constraints file. Add it to a pack only when it holds for any project on that stack.
 - New recurring failure: add it to the failure catalogue with the incident, described without names.
 - `python3 scripts/check_plugin.py` checks that the plugin holds only text and images and that every file it names exists. `claude plugin validate` does not check the first.
-- `python3 scripts/artikelcheck.py` checks that every legal article has a source and a date. Run it after changing a compliance reference.
 - `tests/triggers.md` holds prompts that should and should not load each skill. Run them after changing a description.
 
 ## Licence
