@@ -1,10 +1,11 @@
 # Changelog
 
-## 3.2.0 (unreleased)
+## 3.2.0 (2026-12-22)
 
 - **`review` starts with three traces,** each with a written result: does every promised protection, limit and setting hold; what do records from before the change hold and what happens to them; which other inputs share the cause.
 - **`review` rates a broken promise as at least important.** Small data today or another layer that limits the harm goes in the text of the finding and no longer lowers it to minor.
 - `build` looks for siblings by the cause, tries new reads on old records, and gives a shared rule one name, one place and a check that shows when someone goes round it.
+- Measured on `review`: on four new changes, scored blind, no gain over 3.1.1 (main fault reported with the right severity in 9 of 12 reviews, against 10 of 12). The `build` edits were not measured.
 
 ## 3.1.1 (2026-12-22)
 
