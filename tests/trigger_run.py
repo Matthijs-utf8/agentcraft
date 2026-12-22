@@ -157,7 +157,8 @@ def session(case, number, a, seal):
             return s
     cmd = ["claude", "-p", prompt, "--model", a.model, "--output-format", "stream-json", "--verbose",
            "--max-turns", str(a.max_turns), "--permission-mode", mode, "--plugin-dir", str(a.plugin),
-           "--setting-sources", "project", "--strict-mcp-config", "--no-session-persistence"]
+           "--setting-sources", "project", "--strict-mcp-config", "--no-session-persistence",
+           "--settings", json.dumps({"plansDirectory": "./.plans"})]  # keeps plan files out of ~/.claude
     if a.effort:
         cmd += ["--effort", a.effort]
     env = {k: v for k, v in os.environ.items() if k != "CLAUDE_EFFORT"}
@@ -279,7 +280,7 @@ def main():
     p.add_argument("--effort")
     p.add_argument("--only", default="", help="comma-separated ids or headings")
     p.add_argument("--runs", type=int, default=2)
-    p.add_argument("--max-turns", type=int, default=3)
+    p.add_argument("--max-turns", type=int, default=6)
     p.add_argument("--parallel", type=int, default=3)
     p.add_argument("--minutes", type=int, default=10, help="time limit per session")
     p.add_argument("--plugin", type=Path, default=ROOT / "plugins" / "agentcraft")
