@@ -54,6 +54,12 @@ The skills are general. Each repo says how its own steps run, in its `CLAUDE.md`
 - Never: <for example anything in prod, a publish, or long builds during tests>
 ```
 
+Add this rule to the same section. Without it, Claude often answers an ordinary code question without loading a skill ([measured](tests/results/triggers-3.1.0-notes.md)):
+
+```
+Before you read or change code, load the agentcraft skill that fits: `design` for a question about a cause or an approach, `build` for a change, `test` for whether something works or can fail, `review` for a diff or pull request, `spec` for writing an agent's instructions.
+```
+
 Then make the hard limits technical, because a "never" in a skill or in `CLAUDE.md` is a request the model can skip. Start with branch protection on the production branch: it holds whatever command is used. Add permission rules in the repo's `.claude/settings.json`:
 
 ```json
