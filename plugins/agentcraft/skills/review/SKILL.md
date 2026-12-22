@@ -7,7 +7,7 @@ description: Use when asked to review or check a diff, branch, pull request or f
 
 Find what the author missed before users do. Review the code and its behaviour, not the author's summary. Run the code, don't only read it.
 
-Built on these failures (details in `../../references/failure-catalogue.md`, relative to this skill's folder): four rounds of static review missed five crashes that one run on odd inputs found; offline checks were green while review still found real bugs; PR bodies claimed checks, telemetry and gates that did not exist; every reviewed PR had 6 to 12 real findings, and unreviewed ones carried theirs into the release.
+Built on these failures (details in `../../references/failure-catalogue.md`, relative to this skill's folder): four rounds of static review missed five crashes that one run on odd inputs found; offline checks were green while review still found real bugs; PR bodies claimed checks, telemetry and gates that did not exist; every reviewed PR had 6 to 12 real findings, and unreviewed ones carried theirs into the release; three reviews of one PR rated the same hole in a protection blocking, important and minor.
 
 ## Platform pack
 
@@ -24,6 +24,8 @@ When the repo's `CLAUDE.md` names a platform pack, or the repo is built on one, 
    - important: a likely bug or a missing test;
    - minor: clarity or small cost.
 
+   **Rate a broken promise as broken.** A protection, limit, setting or guarantee that this change adds or claims, and that does not hold or has no effect, is at least important, because people build on it as if it works. It is blocking when an outsider can use the gap or data can be lost. Small data today or another layer that happens to limit the harm is part of the finding's text, not a reason for minor. Wording that nobody relies on stays minor.
+
    A blocking or important finding says what goes wrong on which input, the smallest fix, and what happens if it is skipped, in words the person who decides understands. A minor finding is one line. An objection you cannot anchor is a question. Finding nothing is a valid result.
 
    Report at most 5 minor findings, the ones that matter most, and say how many you left out, because a long tail of nits buries the real findings and keeps review rounds going.
@@ -39,9 +41,10 @@ When the repo's `CLAUDE.md` names a platform pack, or the repo is built on one, 
 1. **Read the repo rules, the diff against the merge base, the PR body and its earlier comments.** Write down every claim.
 2. **Run the cheap checks** (level 1 in `test`) on the branch, merged with the latest integration branch and with other open branches that touch the same files.
 3. **Read recent live failures** for the touched components: errors and alerts in test and prod. A review informed by the week's real incidents finds the design flaws that a diff alone hides.
-4. **Walk the checklist below.** For each "yes, there's a risk", write a probe and run it.
-5. **Check that each finding reproduces** on the branch and not on the base, unless it is pre-existing. Mark pre-existing findings as such.
-6. **Write the report.**
+4. **Do the three traces** below and write down what each one found.
+5. **Walk the checklist.** For each "yes, there's a risk", write a probe and run it.
+6. **Check that each finding reproduces** on the branch and not on the base, unless it is pre-existing. Mark pre-existing findings as such.
+7. **Write the report.**
 
 For a large diff with separate parts, or a slow test run next to the reading, split the work over subagents (see "Parallel subtasks" in `../../references/long-work.md`). A small diff is faster in one pass.
 
@@ -49,9 +52,17 @@ A subagent brief for a fresh review has these parts:
 - the diff range;
 - the repo rules files, and the repo's `REVIEW.md` when it has one;
 - this skill's path, and the platform pack's path when one applies;
-- "run the code on odd inputs; report in the format of this skill; at most 5 minor; say what you ran";
+- "do the three traces; run the code on odd inputs; report in the format of this skill; at most 5 minor; say what you ran";
 - the PR body and the test report, labelled "claims to verify";
 - none of the author's own reasoning or conclusions.
+
+## Three traces
+
+Reviews that found other serious faults still missed the main one on these points. Do all three, also when the first already found something.
+
+1. **Promises.** List every protection, limit, setting and guarantee the change adds or claims. For each, find the line that enforces it, then try to get past it, or change its value and see whether anything happens.
+2. **Records from before.** For each field, state or key the change adds or gives a new meaning: what do existing records and open sessions hold there (nothing, a default, the old value), and what does each reader do with that? Probe with a record as the old code left it. One made by the new code proves nothing here. Repeat the probe after changing any setting the reader leans on.
+3. **Same cause, other inputs.** State the cause as a property of the input ("has no end date"), not as the name of the type, customer or screen in the report ("trial subscriptions"). Then list every type, source and place with that property, also those the change does not touch. A second screen with the fault does not end the search: other kinds of input can have it too. A condition on the name where the cause is the property is itself a finding.
 
 ## Checklist
 
@@ -60,7 +71,7 @@ A subagent brief for a fresh review has these parts:
 - Would it fail on an input, language or case that is not in the tests? Are there case ids, test phrases, word lists on free text or client names in code, prompts or instructions?
 
 **Reach**
-- Is every consumer of each changed value, key, code or state handled? Is every sibling with the same pattern fixed?
+- Is every consumer of each changed value, key, code or state handled?
 - After a merge or consolidation, does each guard, contract, permission and cleanup still hold?
 - Were generated files regenerated rather than hand-edited? After an automatic merge, does each conditional sit in the right branch?
 
@@ -71,7 +82,6 @@ A subagent brief for a fresh review has these parts:
 - Does one error code hide several causes? Is it split before the user's text changes?
 - Can the error handler or a validator crash? Does one bad item stop the batch?
 - Does every path give exactly one response within the time budget?
-- Do data and sessions created before the change still work?
 - Are alerts and logging off the critical path, deduplicated, and able to survive a later crash?
 
 **Limits, humans and permissions**
@@ -125,6 +135,7 @@ A subagent brief for a fresh review has these parts:
 Verdict: ready | ready after the blocking fixes | not ready
 Ran:     <checks, probes, merged with what>
 Not run: <what, and why>
+Traces:  promises <n checked, which fail> | records from before <what they hold, what happens> | same cause <the property; where else>
 
 blocking   path:line  problem, on which input. fix. if skipped: what happens.
 important  path:line  problem, on which input. fix. if skipped: what happens.
@@ -153,9 +164,9 @@ Out of scope: <one line each>
 
 ## Quality criteria
 
-- [ ] Every claim in the PR body checked.
+- [ ] Every claim in the PR body checked; the three traces done, each with its result in the report.
 - [ ] Code run on odd inputs; branch merged with the latest integration branch.
-- [ ] Every finding reproduced or marked as a question, with `path:line` and a severity.
+- [ ] Every finding reproduced or marked as a question, with `path:line` and a severity; no broken promise rated minor.
 - [ ] At most 5 minor findings, with the number left out.
 - [ ] Earlier patches of the same kind looked for; a due foundation proposed under "Fundamental", not under "Out of scope".
 - [ ] Existing faults the change runs into reported by their harm; other out-of-scope items listed, not fixed.

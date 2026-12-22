@@ -21,7 +21,7 @@ When the repo's `CLAUDE.md` names a platform pack, or the repo is built on one, 
 4. **A new call is not done until its failure branch is done,** because an unbuilt branch shows the user a raw error.
 5. **Validate external and model output where it enters deterministic code,** and return an error the caller can act on. One bad item never stops the batch.
 6. **Logic mirrored from another runtime is unverified** until that runtime has run it. Say so where you rely on it.
-7. **Fix all siblings you find, in the shared function,** not only the site in front of you, because the next sibling breaks one PR later.
+7. **Fix all siblings, in the shared function,** because the next one breaks one PR later. Search by the cause as a property of the input ("has no end date"), not by the type or screen in the request: other inputs with that property are siblings too.
 8. **No case ids, test phrases or client names** in code, prompts or instructions, because code that holds test phrases passes the tests and fails users.
 9. **Test instrumentation never reaches production data paths:** flags are stripped, case-insensitively, and test identities never write into real data, because a leaked flag corrupts real users' data.
 10. **Commit locally in small tested steps. Never push** from this skill (see `release`), because a push reaches shared environments others work in. Run the repo's level-1 checks before you stop; nothing in this plugin runs them for you.
@@ -32,6 +32,7 @@ Answer these before the first edit. The smallest change is the one that leaves t
 
 1. **Has this been patched before?** Look for earlier repairs of the same kind in the history, the changelog and the code around the edit: one more branch in the same list of cases, one more exception, a second copy of the same logic. From the second one on, name the rule that would make all of them unnecessary.
    - Build that rule now when it stays within the behaviour you were asked to change and is easy to reverse. Remove the patches it replaces in the same change.
+   - Give the rule one name in one place, and make going round it visible: a check that fails when a new copy appears, or when docs and code drift apart. Where no cheap check exists, say in the final message where the next case belongs.
    - Otherwise make the patch, and report the foundation as a proposal: what it replaces, what it costs, what happens without it.
 2. **Does it need to exist?** Take the first that fully works: leave it out; use what the repo already has; the standard library or the platform; a dependency already installed; the least new code. Name in one line what you left out.
 3. **Does each new layer earn its place?** Imagine deleting it. If the complexity disappears with it, it was only passing things on: leave it out. If the same complexity returns in several callers, keep it. An interface with one implementation or an option nobody sets is a guess about the future.
@@ -69,7 +70,7 @@ Copy this and tick it for every change:
 - [ ] Failure branches and user-facing failure texts exist for every changed call
 - [ ] Every write that can run twice is safe to repeat; loops and model runs are capped
 - [ ] Logs and alerts carry codes and ids, not user content or model text
-- [ ] Stored state or schema changed? Migration or version bump; old data and open sessions still work
+- [ ] Stored state or schema changed? Migration or version bump; every new read tried on a record and open session as the old code left them, not only on new ones
 - [ ] Prompt and instruction size unchanged or smaller, or the growth is named with its reason
 - [ ] New dependencies added to setup and CI; optional ones skip instead of fail
 - [ ] Docs updated by the repo's rules, and every changed name grepped across docs and tests

@@ -98,7 +98,7 @@ Add a `CODEOWNERS` so that changes to tests and Claude's settings need their own
 - **Impact zone:** personal, shared or critical; it sets how much of design and testing is required, so small changes still get tested instead of skipped.
 - **Baseline:** deterministic code runs once per side. Every touched case that goes through a model runs twice on the base commit and twice on the branch, compared per case. Flaky cases count as neither fixed nor broken. Rerunning only failures flatters results.
 - **LLM judges:** calibrated once on about 30 verdicts labelled by the developer, and again after a rubric change, before their scores may gate anything.
-- **Severity:** blocking, important, minor (at most 5 per review), plus question for objections that cannot be anchored to a line.
+- **Severity:** blocking, important, minor (at most 5 per review), plus question for objections that cannot be anchored to a line. A protection, limit or setting that does not do what the change promises is at least important.
 - **Scope:** findings outside the change are listed in one line each, not fixed in the same PR.
 - **Side effects:** GitHub push, PR, tagging reviewers, publishing an agent and prod need the developer's yes. `release` and `auto` only start when the developer calls them.
 - **Parallel work:** at most three subagents at once, never two on the same files.
