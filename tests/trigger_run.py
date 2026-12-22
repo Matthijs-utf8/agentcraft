@@ -3,6 +3,8 @@
   python3 tests/trigger_run.py --selftest
   python3 tests/trigger_run.py --work DIR --model MODEL [--only build/1,release] [--runs 2] [--save]
 
+--general runs the general prompts in another folder that holds main/ and branch/.
+
 DIR holds the transcripts and must be outside this repo. A finished session is reused, unless the prompt, the repo it
 runs in, the plugin or a setting changed. Sessions that did not run are tried again on the next call.
 """
