@@ -10,3 +10,14 @@ For any run that takes more than a few minutes: an eval suite, a batch, a migrat
 6. **Expect interruptions:** sleep, usage limits, timeouts, lost connections. Retry transient errors with backoff; after a pause, check that the job still runs before reporting progress.
 7. **Fix the decision rule before the results.** When a run compares versions, write down what counts as better, and how much, before the first result comes in.
 8. **Report cost in tokens and seconds,** not in money, unless money is what was asked.
+
+## Parallel subtasks
+
+For any task with parts that do not wait for each other, long or short. The aim is a sooner answer, so count the overhead: every subagent starts from zero and carries the full base instructions again.
+
+1. **Split only what is independent.** Good: searching callers, tests and docs separately; a slow suite next to reading the diff; several unrelated failures; two designs to compare. Not: steps that need each other's result, failures that may share a cause, or parts that edit the same files.
+2. **Keep small work in one session.** A few searches or one edit is faster done directly, with several tool calls in one message. A subagent pays off when its part takes minutes, or reads much more than it reports.
+3. **Start them together, in one message, at most three at once.** Meanwhile do the part that needs your own judgement. Do not redo what you handed out.
+4. **Give each a closed brief:** the goal, where to look, what not to touch, and the form of the answer. It does not know this conversation.
+5. **Ask for a short, fixed answer:** `path:line`, what is there, why it matters; at the end what was searched and not found. Long reports fill the main session and cost the time you won.
+6. **Check before you build on it.** Verify "nothing found" with one search of your own, open the lines that decide something, and run the full checks once after joining the parts.

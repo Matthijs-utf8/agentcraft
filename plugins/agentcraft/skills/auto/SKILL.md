@@ -72,7 +72,7 @@ Keep a task list with the steps of both rounds and update it as each one finishe
 5. **Deploy to the test environment** (`release`, mode dev), only the permitted steps. A step declined in step 0 is skipped and listed as "not verified live". Deploy parts that cost users something (consent prompts, migrations) only when they changed in this round, and state the cost each time.
 6. **Branch live runs** (`test` levels 3-4) on the same cases, the same number of runs, in the same session with the same judge. Round 2 compares against the base and against round 1. Run long suites in the background.
 
-   **Parallel work:** at most three subagents or background suites at once, and never two that edit the same files, because their edits overwrite each other. Live cases that share per-user state run one after another.
+   **Parallel work:** follow "Parallel subtasks" in `../../references/long-work.md`. Live cases that share per-user state run one after another.
 7. **Review** (`review`) by a fresh subagent. Give it:
    - the diff against the merge base;
    - the repo rules;
@@ -87,7 +87,7 @@ Keep a task list with the steps of both rounds and update it as each one finishe
 - **These count as blocking findings:** every case classified "broken", every unmet "stable means", every uncovered part in the coverage map.
 - **Fix all blocking and important findings** that are in scope, each with the check that proves it. Fix at most 5 minor ones, the cheapest, and list the rest.
 - **A finding you disagree with:** verify it against the code. Keep your position only with a reason you can show.
-- **Out-of-scope findings** go to the list. They are not fixed.
+- **Out-of-scope findings** go to the list. They are not fixed. A "Fundamental" proposal goes under "Needs you" in full, because the developer decides on it.
 - **When round 1 came out clean** (no blocking or important findings, "stable means" met): round 2 changes nothing. It reruns the branch live runs and a fresh review on the same commit, to confirm the result is stable.
 
 ## Stop rules

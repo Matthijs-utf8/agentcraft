@@ -29,6 +29,8 @@ Should load:
 - Implement the retry on throttling in the save flow as we agreed. (agent)
 - Add the choice "unclear" to the intent prompt and to the topic that reads it. (agent)
 - Add the status field to the order model and everywhere it is shown, as in the design note. (general)
+- The nightly import takes far too long. Make it at least four times as fast. (general)
+- The rules in docs/policy.md changed. Bring the code in line with them. (general)
 
 Should not load:
 - Which of these two designs is better for the language setting? (design)
@@ -40,6 +42,7 @@ Should load:
 - Half of the test-pane cases fail since this morning. Is it us or the platform? (agent)
 - Can this new gate actually fail? (general)
 - Does my refactor of the pricing module change any results? Prove it. (general)
+- Improve the mail triage and tell me in numbers how much better it got. (general, `build` may load too)
 
 Should not load:
 - Publish the agent to DEV. (none: release is user-only)
@@ -51,6 +54,7 @@ Should not load:
 Should load:
 - Review the diff on this branch before I open a PR. (general)
 - A colleague left twelve comments on my PR. Go through them. (general)
+- Can I merge this, or is it over-engineered? (general)
 - Check my change to the agent flow before we call it done. (agent)
 
 Should not load:

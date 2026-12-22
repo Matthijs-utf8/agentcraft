@@ -17,12 +17,12 @@ The skills hold for any stack and add rules for changes that go through a model:
 | Skill | Use it | Starts |
 |---|---|---|
 | `design` | before a feature or a fix: impact zone, root cause, where the fix belongs, platform limits, error flow, security, known issues, test plan | automatically, or `/agentcraft:design` |
-| `build` | while implementing: the ripple checklist (what else must change with this edit) and the pack's build rules | automatically, or `/agentcraft:build` |
+| `build` | before and while changing something: foundation or patch, does it need to exist, the ripple checklist (what else must change with this edit) and the pack's build rules | automatically, or `/agentcraft:build` |
 | `test` | proving a change works: the cheap-to-expensive ladder, checks that can fail, a paired baseline, judge calibration, triage | automatically, or `/agentcraft:test` |
 | `spec` | writing a system prompt, agent instruction, skill, handoff or build spec for another platform, and testing an agent as product owner | automatically, or `/agentcraft:spec` |
 | `risk-and-compliance` | only when asked or plainly legal: DPIA, AI Act risk class, GDPR basis, notification duties, rights of people affected, DORA, ISAE; every article sourced and dated | when asked, or `/agentcraft:risk-and-compliance` |
 | `release` | deploy to the test environment, the pull request, prod promotion | only `/agentcraft:release dev\|pr\|prod` |
-| `review` | reviewing a PR or diff, answering review comments, checking your own work | automatically, or `/agentcraft:review` |
+| `review` | reviewing a PR or diff, answering review comments, checking your own work; proposes the foundation when a change is one more patch | automatically, or `/agentcraft:review` |
 | `auto` | the whole pipeline twice on the current work, improving after the first review, then asking who should review | only `/agentcraft:auto [goal]` |
 
 
@@ -31,7 +31,7 @@ The skills hold for any stack and add rules for changes that go through a model:
 - **Core** (`plugins/agentcraft/skills/`): what every change needs. Each skill has a section "When the change goes through a model" for agents, prompts and LLM calls.
 - **Platform packs** (`plugins/agentcraft/references/platforms/`): one file per stack, with sections Design, Build, Test, Release, Review probes and Limits. The core skills read the pack the repo names. Add a pack for a new stack when its limits or steps keep coming back; a pack holds only what the core does not. Smaller platform notes (`m365-copilot.md`, `n8n.md`, `power-automate.md`, `claude-apps.md`) hold only the limits and pitfalls `spec` needs.
 - **Failure catalogue** (`plugins/agentcraft/references/failure-catalogue.md`): what went wrong and the rule each incident taught.
-- **Long work** (`plugins/agentcraft/references/long-work.md`): for runs longer than a few minutes: a pilot of 30 seconds or one item with an estimate in time and tokens, a cheaper model for mechanical subtasks, results saved per item, resumable, interruptions expected.
+- **Long work** (`plugins/agentcraft/references/long-work.md`): for runs longer than a few minutes: a pilot of 30 seconds or one item with an estimate in time and tokens, a cheaper model for mechanical subtasks, results saved per item, resumable, interruptions expected. Also when to run subtasks in parallel, and when not.
 - **Text only:** the plugin holds instructions and no code, so it runs nothing on your machine by itself. It also blocks nothing by itself; see the permission rules below.
 
 ## Connect a repo

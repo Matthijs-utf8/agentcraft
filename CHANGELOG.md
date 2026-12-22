@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Foundation before patch.** `build` looks for earlier repairs of the same kind before the first edit, and builds or proposes the rule that replaces them. It also asks whether each new part needs to exist.
+- **`review` puts a missing foundation in its own block,** "Fundamental", with a proposal, what it replaces and what happens without it. An existing fault that the change runs into is now ranked by its harm instead of listed under "Out of scope".
+- Blocking and important findings say what happens if they are skipped.
+- `references/long-work.md` says when subtasks run in parallel, when they do not, and what a subagent reports.
+- Descriptions of `build`, `test` and `review` name the words people use, so the skills load on ordinary requests.
+
 ## 3.0.0 (2026-12-22)
 
 The plugin now holds text only, so it can be listed in Claude's plugin directory.

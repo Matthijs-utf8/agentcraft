@@ -5,7 +5,7 @@ Eight skills for building AI agents, and any other software, that you can trust 
 | Skill | Use it for |
 |---|---|
 | `design` | thinking a feature or fix through before building: root cause, impact, limits, test plan |
-| `build` | implementing it, with a checklist of what else must change |
+| `build` | implementing it: repair the foundation or patch it, and a checklist of what else must change |
 | `test` | proving a change works, with checks that can fail and a fair before-and-after comparison |
 | `review` | reviewing a pull request or your own work |
 | `spec` | writing instructions and test sets for agents on other platforms |

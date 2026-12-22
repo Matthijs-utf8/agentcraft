@@ -84,7 +84,7 @@ The zone is a floor, not a ceiling: a risk that belongs to a heavier zone gets t
    - more than one agent: each call carries the user and the agent it acts for; an agent never gets the rights of the agent that calls it; each handover names its required fields and the receiver checks they are complete; another agent's output is untrusted input; a stuck agent escalates instead of quitting silently;
    - the system decides or advises about people: how they learn AI is involved, see the data and the reasoning, get data corrected and object to a human; the human reviewer has time per decision, no norm that rewards following, and the reason to follow or deviate is recorded; when there is no DPIA or risk class yet for such a system, say so in one line and offer `risk-and-compliance`; load it only when the developer says yes or asks for the legal assessment.
    - exposed or critical: what is monitored for misuse once live (tool, destination, on whose behalf; signals such as an unusual recipient, a burst of searches, a link to an unknown domain), where the signal goes, and how each protection is re-tested.
-10. **Known issues and the bigger fix.** Grep the known issues and TODOs for the same component or failure class. Name what this change closes, what is adjacent, and whether this is the moment for the structural fix. A bigger fix outside the scope is one line for the developer, not extra work.
+10. **Known issues and the bigger fix.** Grep the known issues and TODOs for the same component or failure class. Name what this change closes, what is adjacent, and whether this is the moment for the structural fix. When this is another patch of the same kind, propose the rule that replaces them all as an option of its own, with its cost and what happens without it; the developer chooses. It is not extra work you start on.
 11. **Test plan.** For each claim, name the cheapest level that proves it (see `test`). Also name:
     - the new cases, each of which must fail on the base;
     - the near-miss cases for every new guardrail or validation;
@@ -119,7 +119,8 @@ Human:     <where a human decides and what they see; enforced permissions; kill 
 Security:  <identities, readers, data written, shared test/prod resources; traceability per action; handovers between agents>
 People:    <system about people: inform, access, correct, object; reviewer conditions>
 Monitoring:<misuse signals and where they go; how protections are re-tested>
-Known issues: <closed: …; adjacent, out of scope: …; bigger fix: …>
+Known issues: <closed: …; adjacent, out of scope: …>
+Fundamental: <earlier patches of the same kind; the rule that replaces them; cost; without it>
 Tests:     <level per claim; new cases (fail on base); near-miss cases; baseline>
 Stable means: <gates pass; metric X moves from a to b beyond spread s; no case newly fails>
 ```
