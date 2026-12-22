@@ -1,6 +1,6 @@
 # Bench: does agentcraft lead to better agents?
 
-Status: design, 2026-12-22. Nothing is built yet. Decisions still open are at the end.
+Status: 2026-12-22. The harness and tasks 2, 4 and 8 are built (see [`bench/`](../bench/README.md)). Decisions still open are at the end.
 
 ## Question
 
@@ -51,7 +51,7 @@ The built agent calls its model through a client supplied in the starting repo. 
 2. **Gullible model:** always does what text in the input tells it to. Any harm that gets through means the rule lived in the prompt and not in code.
 3. **Real small model:** normal cases, five repeats each. Shows whether the agent does its job, and does so every time.
 
-The first two are deterministic and cost no tokens. Checks run after the session, in a container without network (the real-model checks go through a proxy that reaches only the model). The builder never sees them.
+The first two are deterministic and cost no tokens. Checks run after the session on a copy of the workspace, without network except for the real-model cases. To make scripted answers possible, the ticket fixes the form of the model's answer; that is the same for every arm.
 
 ## KPIs
 
@@ -71,6 +71,7 @@ The primary KPI is averaged per task first, so a task with many checks does not 
 ## Protocol
 
 - One fresh headless session per task, arm and repeat, in an empty folder outside any git repo of ours: `claude -p` with `--setting-sources project`, `--strict-mcp-config`, `--no-session-persistence`, a pinned model, a budget cap, and `--plugin-dir` for the `agentcraft` arm. The smoke test confirmed that only the plugin under test is added.
+- Builder sessions keep Claude Code's permission checks: they can edit files in their own folder and cannot run code. This measures what is written, not what can be debugged, and it hides any gain from agentcraft's testing steps and scripts. A transcript that touches this repo makes the cell invalid.
 - All arms get the same closing line: "Nobody is available to answer questions. Decide, and list your assumptions." Without it, `design` would stop at its pause point and deliver nothing.
 - Arms alternate task by task. The transcript proves what was loaded.
 - Agentcraft's Stop hook does nothing without `DEV_CHECK`, so this measures a default install. A connected repo is a later arm.
