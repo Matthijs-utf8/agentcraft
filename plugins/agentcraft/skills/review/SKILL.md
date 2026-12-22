@@ -1,6 +1,6 @@
 ---
 name: review
-description: Use when asked to review a diff, branch or pull request, to go through review comments, or to check a change before calling it done or opening a PR. Any codebase, agents and prompts included. Runs the code on odd inputs and checks every claim against the code. Not for reviewing plans or documents without code.
+description: Use when asked to review or check a diff, branch, pull request or finished change - "review this", "can I merge this", "is this over-engineered", "look at my change" - or to go through review comments. Any codebase, agents and prompts included. Runs the code on odd inputs, checks every claim, and says whether the change is a patch on something that needs a foundation. Not for reviewing plans or documents without code.
 ---
 
 # Review
@@ -19,15 +19,19 @@ When the repo's `CLAUDE.md` names a platform pack, or the repo is built on one, 
 2. **Run, don't only read,** because reading misses crashes that one odd input shows. Run the branch's code on concrete odd inputs: blank, whitespace, null, the wrong type, an impossible date, very long text, another language, data or sessions created before the change, a failing call.
 3. **Fresh eyes.** When reviewing your own work, give the review to a fresh subagent with the diff and the repo rules. Do not pass on your conclusions, because they steer the reviewer towards confirming them.
 4. **Verify each finding before reporting it.** Reproduce it, or mark it as a question, because an unverified finding costs the author time and trust in the review.
-5. **One line per finding, anchored to `path:line`,** with one severity:
+5. **Anchor each finding to `path:line`,** with one severity:
    - blocking: wrong behaviour, data loss, a security hole, a check that cannot fail;
    - important: a likely bug or a missing test;
    - minor: clarity or small cost.
 
-   An objection you cannot anchor is a question. Finding nothing is a valid result.
+   A blocking or important finding says what goes wrong on which input, the smallest fix, and what happens if it is skipped, in words the person who decides understands. A minor finding is one line. An objection you cannot anchor is a question. Finding nothing is a valid result.
 
    Report at most 5 minor findings, the ones that matter most, and say how many you left out, because a long tail of nits buries the real findings and keeps review rounds going.
-6. **Scope discipline.** Findings outside the change go under "Out of scope", one line each. They are not fixed in this PR, because a PR that grows during review cannot be reviewed.
+6. **Scope limits what this PR fixes, not what you put first.** Two things the author did not cause still go above the line, because at the bottom nobody acts on them:
+   - an existing fault that this change runs into or makes more likely: a normal finding with the severity of its harm, marked "existing";
+   - a missing foundation: under "Fundamental", see below.
+
+   Everything else outside the change goes under "Out of scope", one line each. A PR that grows during review cannot be reviewed.
 7. **Say what you ran and what you did not,** because an unrun check otherwise reads as passed.
 
 ## Method
@@ -39,11 +43,13 @@ When the repo's `CLAUDE.md` names a platform pack, or the repo is built on one, 
 5. **Check that each finding reproduces** on the branch and not on the base, unless it is pre-existing. Mark pre-existing findings as such.
 6. **Write the report.**
 
+For a large diff with separate parts, or a slow test run next to the reading, split the work over subagents (see "Parallel subtasks" in `../../references/long-work.md`). A small diff is faster in one pass.
+
 A subagent brief for a fresh review has these parts:
 - the diff range;
 - the repo rules files, and the repo's `REVIEW.md` when it has one;
 - this skill's path, and the platform pack's path when one applies;
-- "run the code on odd inputs; report one line per finding with severity and `path:line`; at most 5 minor; say what you ran";
+- "run the code on odd inputs; report in the format of this skill; at most 5 minor; say what you ran";
 - the PR body and the test report, labelled "claims to verify";
 - none of the author's own reasoning or conclusions.
 
@@ -52,7 +58,6 @@ A subagent brief for a fresh review has these parts:
 **Root cause and generality**
 - Is the bug reproduced on the base, and does the fix act where the bad output is produced?
 - Would it fail on an input, language or case that is not in the tests? Are there case ids, test phrases, word lists on free text or client names in code, prompts or instructions?
-- Is this the second patch of the same kind, so that a mechanism is due? Does a heuristic already carry exceptions?
 
 **Reach**
 - Is every consumer of each changed value, key, code or state handled? Is every sibling with the same pattern fixed?
@@ -96,9 +101,12 @@ A subagent brief for a fresh review has these parts:
 - Is there a paired before/after against a baseline, like for like, with spread where a model runs? Was a scorer loosened in a way that hides the target regression?
 - Does every guardrail come with near-miss cases? Are checks run against real producer output?
 
-**Known issues and the bigger fix**
+**Foundation and weight**
+- Is this another patch of the same kind? Look in the history, the changelog and the code around it for one more branch in a list of cases, one more exception, a second copy. From the second one on, a foundation is due.
+- Would one rule make the earlier patches unnecessary, and does the next expected case (a new customer, supplier, language) work without an edit?
+- Does everything new need to exist? Does the repo, the standard library or an installed dependency already do it?
+- Does each new layer or option earn its place? If its complexity disappears when you imagine deleting it, propose deleting it.
 - Are known issues this change closes removed, and adjacent ones named?
-- Is there a structural fix this should have been? One line; it does not expand the scope.
 
 **Security and privacy**
 - Which identities and credentials does it use? Who can read and run new components? Which resources do test and prod share?
@@ -118,15 +126,23 @@ Verdict: ready | ready after the blocking fixes | not ready
 Ran:     <checks, probes, merged with what>
 Not run: <what, and why>
 
-blocking   path:line  problem. fix.
-important  path:line  problem. fix.
+blocking   path:line  problem, on which input. fix. if skipped: what happens.
+important  path:line  problem, on which input. fix. if skipped: what happens.
+
+Fundamental: <only when a foundation is due>
+  Pattern:    <the earlier patches or copies, with where they are>
+  Proposal:   <the one rule or place that replaces them, concrete enough to start on; run on the known cases, or marked "not tried">
+  Replaces:   <what can be deleted>
+  If skipped: <what keeps coming back, and how often>
+  When:       now, instead of this patch | right after this merge | later, once <signal>
+
 minor      path:line  problem. fix.      (at most 5; n left out)
 question   path:line  what would settle it.
 
 Out of scope: <one line each>
 ```
 
-Security and architecture findings may take a short paragraph instead of one line.
+"Fundamental" holds one proposal, the one that prevents the most repeat work. It is advice and does not block the merge, unless the patch makes the foundation harder to lay. No pattern, no heading: a repair that stands alone is fine as it is.
 
 ## Receiving review
 
@@ -141,5 +157,6 @@ Security and architecture findings may take a short paragraph instead of one lin
 - [ ] Code run on odd inputs; branch merged with the latest integration branch.
 - [ ] Every finding reproduced or marked as a question, with `path:line` and a severity.
 - [ ] At most 5 minor findings, with the number left out.
-- [ ] Out-of-scope items listed, not fixed.
+- [ ] Earlier patches of the same kind looked for; a due foundation proposed under "Fundamental", not under "Out of scope".
+- [ ] Existing faults the change runs into reported by their harm; other out-of-scope items listed, not fixed.
 - [ ] Ran and not run stated.
