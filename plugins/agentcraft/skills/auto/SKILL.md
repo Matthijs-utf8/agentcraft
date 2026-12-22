@@ -31,9 +31,9 @@ These never happen inside this skill without a yes from the developer in this ru
 Also:
 - A deploy to the shared test environment, and clicking consent cards, happen only when the repo rules allow them or the developer said yes in step 0.
 - Repo rules that stop tests at a point (for example "stop at the proposal") hold here too.
-- This plugin's guard hook blocks some of these outright. A blocked command goes under "Needs you"; never work around it.
-- This plugin's Stop hook, when the repo sets `DEV_CHECK`, runs the level-1 checks and sends you back at most three times. After the third failure, stop and question the design, as in the stop rules.
-- In a cloud session the repo's hooks and deny rules do not run. Keep to these limits by reading them, and report that the run had no hooks.
+- These limits are instructions, not a lock. When a permission rule or a hook of the repo blocks a command, it goes under "Needs you"; never work around it.
+- Run the repo's level-1 checks yourself before you stop, whenever files changed. After the third failed fix, stop and question the design, as in the stop rules.
+- In a cloud session the repo's hooks and deny rules may not run. Keep to these limits by reading them, and name in the report which limits nothing enforced.
 
 ## Step 0: pick up
 

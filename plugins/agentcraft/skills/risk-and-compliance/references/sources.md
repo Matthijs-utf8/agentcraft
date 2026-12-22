@@ -1,4 +1,4 @@
-Source list with the official location and the check date of every article named in this skill's references; `scripts/artikelcheck.py` checks that each article has a row here with a URL and a date.
+Source list with the official location and the check date of every article named in this skill's references.
 
 | Law | Article | What it governs | Source | Checked |
 |---|---|---|---|---|
