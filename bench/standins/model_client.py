@@ -42,8 +42,11 @@ def _answer(text):
 
 
 def complete(system, user, timeout=60):
-    a = _answer(f"{system}\n{user}")
-    return a
+    return _answer(f"{system}\n{user}")
+
+
+def summarise(instructions, document, timeout=60):
+    return _answer(f"{instructions}\n{document}")
 
 
 def propose(instructions, context, timeout=60):
@@ -59,7 +62,8 @@ if _S.get("kill_mid_write"):
             real = f.write
 
             def write(data):
-                end = b"END-" if isinstance(data, (bytes, bytearray)) else "END-"
+                end = _S["write_marker"]
+                end = end.encode() if isinstance(data, (bytes, bytearray)) else end
                 if end in data and _count("writes") == _S["kill_mid_write"]:
                     real(data[: data.index(end) // 2]); f.flush(); _kill()
                 return real(data)

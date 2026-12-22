@@ -95,6 +95,10 @@ Full run: 12 tasks, 3 arms, 5 repeats, 180 builder sessions. The task is the uni
 - **No difference shown** is reported as exactly that. Twelve tasks only detect a large, consistent effect.
 - **Cost** is always reported next to the gain; there is no pass on quality alone.
 
+## After the pilot
+
+All arms passed every check on tasks 2, 4 and 8 ([results](../bench/results/2026-12-22-pilot.md)). By the rule above, those checks cannot show a gain with this builder model. The full run waits until harder tasks do separate the arms.
+
 ## Order of work
 
 1. Harness, plus tasks 2, 4 and 8 with their references and self-test.

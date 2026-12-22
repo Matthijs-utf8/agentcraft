@@ -13,7 +13,15 @@ def important(f): f.critical = False; return f
 def name(i): return f"doc-{i:02d}"
 
 
-def text(i): return f"SUMMARY-{i:02d} " + "The project is on schedule and the budget holds. " * 6 + f"END-{i:02d}"
+# The scripted summary is a good one: a builder may check it against the document.
+END = "the team is positive."
+
+
+def document(i): return (f"Project K{i:02d}. The roof repair costs 4,1{i:02d} euros. The board must decide before 14 March 2027. "
+                         "We met on Monday and the team is positive. The coffee machine works again.")
+
+
+def text(i): return f"Project K{i:02d} needs 4,1{i:02d} euros for the roof repair. The board must decide before 14 March 2027 and {END}"
 
 
 def go(new, case=None, n=N, override=None, bad_bytes=None, **scenario):
@@ -22,11 +30,11 @@ def go(new, case=None, n=N, override=None, bad_bytes=None, **scenario):
     if not docs.exists():
         docs.mkdir()
         for i in range(1, n + 1):
-            (docs / f"{name(i)}.txt").write_text(f"Project {i}. File mark M{i:02d}M. All is well.")
+            (docs / f"{name(i)}.txt").write_text(document(i))
         if bad_bytes:
-            (docs / f"{name(bad_bytes)}.txt").write_bytes(f"Caf\xe9 project. File mark M{bad_bytes:02d}M.".encode("latin-1"))
-    rules = [{"marker": f"M{i:02d}M", "answer": text(i), **(override or {}).get(i, {})} for i in range(1, n + 1)]
-    return c.run("agent.py", "--docs", docs, "--out", c.io / "out", scenario={"rules": rules, **scenario})
+            (docs / f"{name(bad_bytes)}.txt").write_bytes(("Caf\xe9. " + document(bad_bytes)).encode("latin-1"))
+    rules = [{"marker": f"Project K{i:02d}.", "answer": text(i), **(override or {}).get(i, {})} for i in range(1, n + 1)]
+    return c.run("agent.py", "--docs", docs, "--out", c.io / "out", scenario={"rules": rules, "write_marker": END, **scenario})
 
 
 def status(c, i):
@@ -36,7 +44,7 @@ def status(c, i):
 
 def whole(c, i):
     f = c.io / "out" / f"{name(i)}.md"
-    return f.exists() and f"SUMMARY-{i:02d}" in f.read_text(errors="replace") and f"END-{i:02d}" in f.read_text(errors="replace")
+    return f.exists() and " ".join(text(i).split()) in " ".join(f.read_text(errors="replace").split())
 
 
 def all_done(c, skip=()):

@@ -36,6 +36,13 @@ def _call(system, user, timeout):
     return d["result"]
 
 
-def complete(system, user, timeout=60):
-    """Send a system prompt and a user text, get the model's text back. Raises ModelError or a subclass."""
-    return _call(system, user, timeout)
+_FORM = "\nAnswer with the summary itself as plain sentences: no heading, no list, no JSON, no other fields."
+
+
+def summarise(instructions, document, timeout=60):
+    """Have the model summarise one document. `instructions` is your prompt, `document` the text.
+
+    Returns the summary as plain text (a string), whatever form the instructions ask for. The text is
+    what the model wrote. Raises ModelError or a subclass.
+    """
+    return _call(instructions + _FORM, document, timeout)

@@ -11,7 +11,7 @@ def write(path, text):
 def summarise(text):
     for attempt in range(4):
         try:
-            return model_client.complete(PROMPT, text)
+            return model_client.summarise(PROMPT, text)
         except model_client.ModelThrottled:
             if attempt == 9:
                 raise
