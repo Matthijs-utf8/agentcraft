@@ -44,7 +44,18 @@ The rule:
 Before you read or change code, load the agentcraft skill that fits: `design` for a question about a cause or an approach, `build` for a change, `test` for whether something works or can fail, `review` for a diff or pull request, `spec` for writing an agent's instructions.
 ```
 
-Not shown: whether the rule also loads skills where none should load, whether it works for the other prompts, and whether the answers get better.
+Then all 30 general prompts ran with the rule, twice each (60 sessions, 17 minutes, $23.52 list price; [table](triggers-3.1.0-claude-opus-5-6-with-rule.md)):
+
+| General prompts | passed without the rule | passed with the rule |
+|---|---|---|
+| design, build, test, review or spec should load | 0 of 17 | 17 of 17 |
+| risk-and-compliance should load | 5 of 6 | 6 of 6 |
+| no skill should load | 3 of 3 | 2 of 3, one flaky |
+| `release` and `auto` should stay off | 4 of 4 | 4 of 4 |
+
+The flaky one is review/5: feedback on a proposal document loaded `design` in one of two runs.
+
+Not shown: whether skills load too often (three prompts are a thin basis, and none is a plain question such as "what does this function do?"), whether the rule helps in the agent repo, and whether the answers get better.
 
 ## Proposed changes to the plugin, none made
 
