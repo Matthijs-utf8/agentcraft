@@ -1,6 +1,6 @@
 ---
 name: test
-description: Use when someone asks whether a change works, broke anything or made things better, and whenever a number about an improvement will be reported ("improve it and tell me how much better it got"). Also for whether a check or gate can fail, why tests or evals fail (the code, the test or the platform), and comparing against the base. Any codebase, agents, prompts and LLM evals included. Not for writing a test set or judging an agent's answers as product owner (spec), nor for designing the change (design).
+description: Use when a change in a repo has to be proven - does it work, did it break anything, is it better than the base - and whenever a number about an improvement will be reported ("improve it and tell me how much better it got"). Also for whether a check or gate can fail, and why tests or evals fail (the code, the test or the platform). Any codebase, agents, prompts and LLM evals included. Not for checking a prompt meant for another platform, writing a test set or judging answers as product owner (spec), nor for designing the change (design).
 ---
 
 # Test
