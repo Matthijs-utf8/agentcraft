@@ -284,10 +284,13 @@ def main():
     p.add_argument("--parallel", type=int, default=3)
     p.add_argument("--minutes", type=int, default=10, help="time limit per session")
     p.add_argument("--plugin", type=Path, default=ROOT / "plugins" / "agentcraft")
+    p.add_argument("--general", type=Path, help="another folder with main/ and branch/ for the general prompts")
     p.add_argument("--save", action="store_true", help="write the table to tests/results")
     a = p.parse_args()
 
     a.plugin = a.plugin.resolve()
+    if a.general:
+        REPOS["general"] = a.general.resolve()
     skills = {f.parent.name for f in a.plugin.glob("skills/*/SKILL.md")}
     cases = parse((HERE / "triggers.md").read_text(encoding="utf-8"), skills)
     if a.selftest:
