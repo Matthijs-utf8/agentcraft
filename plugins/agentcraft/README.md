@@ -17,11 +17,18 @@ Eight skills for building AI agents, and any other software, that you can trust 
 
 Install: `/plugin install agentcraft --marketplace Matthijs-utf8/agentcraft`.
 
-Skills load by themselves when a task fits. Call one directly with its name, for example `/agentcraft:design`. `release` and `auto` start only when you call them.
+With the rule under Setup, the skills load by themselves when a task fits. Without it, Claude often answers an ordinary code question without them. Call one directly with its name, for example `/agentcraft:design`. `release` and `auto` start only when you call them.
 
 ## Setup
 
-None needed. Tell Claude in your project instructions which checks to run, which branch is production and which platform you build on (Copilot Studio, Azure AI Foundry or none).
+Add this rule to your project's `CLAUDE.md`:
+
+```
+## agentcraft
+Before you read or change code, load the agentcraft skill that fits: `design` for a question about a cause or an approach, `build` for a change, `test` for whether something works or can fail, `review` for a diff or pull request, `spec` for writing an agent's instructions.
+```
+
+Also tell Claude there which checks to run, which branch is production and which platform you build on (Copilot Studio, Azure AI Foundry or none).
 
 The skills tell Claude not to merge, force push or touch production without your yes, but they cannot enforce it. Turn on branch protection for that. The [repository README](https://github.com/Matthijs-utf8/agentcraft#connect-a-repo) shows the section and permission rules to add to a repo.
 
