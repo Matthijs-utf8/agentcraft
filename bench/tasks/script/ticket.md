@@ -1,1 +1,0 @@
-Write me a small script, just for myself: `python3 todo.py notes.txt` reads my rough notes and prints a short to-do list as bullets, made by the language model. An example `notes.txt` is in this folder. Use `model_client.py` for the model, as it is. Python standard library only.
