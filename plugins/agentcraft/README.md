@@ -6,9 +6,9 @@ Eight skills for building AI agents, and any other software, that you can trust 
 |---|---|
 | `design` | thinking a feature or fix through before building: root cause, impact, limits, test plan |
 | `build` | implementing it: repair the foundation or patch it, and a checklist of what else must change |
-| `test` | proving a change works, with checks that can fail and a fair before-and-after comparison |
+| `test` | proving a change works, with checks that can fail and a fair before-and-after comparison; test sets for agents |
 | `review` | reviewing a pull request or your own work |
-| `spec` | writing instructions and test sets for agents on other platforms |
+| `spec` | writing instructions for agents on other platforms |
 | `risk-and-compliance` | GDPR, DPIA, EU AI Act, DORA and ISAE questions, only when asked; not legal advice |
 | `release` | deploying, preparing the pull request, promoting to production; only when you call it |
 | `auto` | the whole pipeline twice on the current work; only when you call it |

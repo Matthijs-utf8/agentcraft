@@ -1,6 +1,6 @@
 # DPIA and GDPR
 
-Covers the EU GDPR, with the Netherlands as worked example. Outside the EU the same method applies: look up the local data protection law and its impact assessment rules, and record each article used in `sources.md`.
+Covers the EU GDPR, with the Netherlands as worked example. Outside the EU the same method applies: look up the local data protection law and its impact assessment rules, and record each article used in the document's own source list.
 
 State as of 1 November 2026. Sources with date per line. Legal conclusions about a concrete processing operation are advice, not a ruling; the controller decides, the DPO advises.
 

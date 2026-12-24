@@ -1,6 +1,6 @@
 # AI Act (Regulation (EU) 2024/1689)
 
-Covers the EU. Outside the EU the same method applies: look up the local AI law and record each article used in `sources.md`.
+Covers the EU. Outside the EU the same method applies: look up the local AI law and record each article used in the document's own source list.
 
 State as of 1 November 2026. The Digital Omnibus on AI (Regulation (EU) 2026/1744 of 8 July 2026, published 24 July 2026, in force 27 July 2026) has moved dates. Sources: [EUR-Lex 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj) (title, date, entry into force); [Cooley, Jul 2026](https://cdp.cooley.com/digital-ai-omnibus-delays-key-deadlines-introduces-new-rules/); [Praxikon/aiactblog.nl](https://www.praxikon.com/en/richtsnoeren/regulation-eu-2026-1744-digital-omnibus-on-ai); [Orrick, Jul 2026](https://www.orrick.com/en/Insights/2026/07/EU-AI-Act-Update-Digital-Omnibus-Finalizes-8-Compliance-Changes); checked 1 Nov 2026. For advice that relies on a date, check the consolidated text on EUR-Lex (art. 113).
 

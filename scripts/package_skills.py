@@ -2,6 +2,7 @@
 
 A skill in the plugin reads shared files from ../../references/. claude.ai gets one folder per skill,
 so each zip holds the skill plus a copy of those shared files in `shared/`, with the paths rewritten.
+A skill that reads other skills (`auto`) cannot work alone and gets no zip.
 
     python3 scripts/package_skills.py          # writes dist/<skill>.zip
 """
@@ -41,6 +42,11 @@ def package(skill: Path) -> Path:
     return out
 
 
+def needs_others(text: str) -> bool:
+    """Whether the skill reads the file of another skill, which a zip of one skill does not hold."""
+    return bool(re.search(r"\.\./[\w-]+/SKILL\.md", text))
+
+
 def check(zpath: Path) -> list[str]:
     errors = []
     with zipfile.ZipFile(zpath) as z:
@@ -51,15 +57,23 @@ def check(zpath: Path) -> list[str]:
         for n in names:
             if n.endswith((".md", ".py")) and re.search(r"\.\./\.\./references/", z.read(n).decode("utf-8")):
                 errors.append(f"{zpath.name}: {n} still points outside the skill")
+            if n.endswith(".md") and needs_others(z.read(n).decode("utf-8")):
+                errors.append(f"{zpath.name}: {n} reads another skill")
     return errors
 
 
 if __name__ == "__main__":
     assert rewrite("see ../../references/x.md", 0) == "see shared/x.md"
     assert rewrite("see ../../../references/x.md", 1) == "see ../shared/x.md"
+    assert needs_others("read `../build/SKILL.md`") and not needs_others("read `SKILL.md`")
     DIST.mkdir(exist_ok=True)
+    for old in DIST.glob("*.zip"):
+        old.unlink()
     errors = []
     for skill in sorted(p for p in (PLUGIN / "skills").iterdir() if (p / "SKILL.md").exists()):
+        if needs_others((skill / "SKILL.md").read_text(encoding="utf-8")):
+            print(f"no zip for {skill.name}: it reads other skills")
+            continue
         errors += check(package(skill))
     for e in errors:
         print("error:", e)

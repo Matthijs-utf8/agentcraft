@@ -1,6 +1,6 @@
 # Notification duties, data subjects and human intervention
 
-Covers the EU (GDPR and AI Act), with Dutch regulator guidance as worked example. Outside the EU the same method applies: look up the local notification and data subject rules and record each article used in `sources.md`.
+Covers the EU (GDPR and AI Act), with Dutch regulator guidance as worked example. Outside the EU the same method applies: look up the local notification and data subject rules and record each article used in the document's own source list.
 
 State as of 21 December 2026. Source and check date per article: `sources.md`. The Digital Omnibus (Regulation (EU) 2026/1744) does not amend art. 26, 73 and 86 AI Act. Art. 26 applies to Annex III systems from 2 December 2027 (art. 113 AI Act); art. 73 and 86 AI Act apply from 2 August 2026.
 

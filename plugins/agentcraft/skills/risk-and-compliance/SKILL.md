@@ -7,7 +7,7 @@ description: Use when asked to write, revise or check a DPIA (or one paragraph o
 
 Goal: advice on data protection, AI regulation, operational resilience or assurance that a DPO, CISO or lawyer can follow and check. Every legal claim has a source (article, guideline or client document), every trade-off shows both sides, and what is still unknown is an open point, not an assumption.
 
-The method holds in any jurisdiction. The references work it out for the EU (GDPR, AI Act, DORA) with the Netherlands as worked example (the Dutch regulator and the Dutch government's DPIA model); outside the EU, apply the same steps to the local law, look up the official text and record each article you rely on in `references/sources.md`. Write the output in the language and register of the reader.
+The method holds in any jurisdiction. The references work it out for the EU (GDPR, AI Act, DORA) with the Netherlands as worked example (the Dutch regulator and the Dutch government's DPIA model); outside the EU, apply the same steps to the local law, look up the official text and record each article you rely on in the source list of your document (article, source, check date). Write the output in the language and register of the reader.
 
 Failures this skill is built on: the logic of two systems swapped (which system fits which part), a revision named where it was a new DPIA, and framing that did not fit the reader.
 
@@ -33,7 +33,7 @@ Failures this skill is built on: the logic of two systems swapped (which system 
    - DORA or ISAE: `references/dora-isae.md`.
    - Incidents, notification duties, rights of people affected, human intervention: `references/notifications-and-rights.md`.
    - Another jurisdiction or law: no reference here; find the official text, and treat it with the same care.
-   - Name an article number only when it is in `references/sources.md`; otherwise look it up and add it there with source and date.
+   - Name an article number only when it is in `references/sources.md`; otherwise look it up and add it, with source and check date, to the source list of your document. The plugin's own files are read-only, because an update replaces them.
    When a conclusion depends on a date, threshold or guideline, check the current state on the web and name source and date. The references were checked on the date in `sources.md`.
 
 5. **Analysis per part.** Per part: fact (with source), norm (article), application, conclusion, and the factual question that would turn the conclusion around. Proportionality and subsidiarity separately. Gross and net risk separately, with the measure and who must take it. What cannot be judged yet: "not yet assessed" with what it needs.
@@ -46,7 +46,7 @@ Failures this skill is built on: the logic of two systems swapped (which system 
 
 ## Quality criteria
 
-- Every legal claim names article and regulation, or a guideline with date, and every article is in `sources.md`.
+- Every legal claim names article and regulation, or a guideline with date, and every article is in `sources.md` or in the document's own source list.
 - Every factual claim about the system names a client document or conversation.
 - The AI Act classification is per use, with the annex point or the article of the exception.
 - Dates and thresholds match the current state of the law (for the AI Act: after the Digital Omnibus, high risk annex III from 2 December 2027).

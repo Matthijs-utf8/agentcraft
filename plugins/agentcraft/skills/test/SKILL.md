@@ -1,6 +1,6 @@
 ---
 name: test
-description: Use when someone asks whether a change works, broke anything or made things better, and whenever a number about an improvement will be reported ("improve it and tell me how much better it got"). Also for whether a check or gate can fail, why tests or evals fail (the code, the test or the platform), and comparing against the base. Any codebase, agents, prompts and LLM evals included. Not for writing a test set or judging an agent's answers as product owner (spec), nor for designing the change (design).
+description: Use when someone asks whether a change works, broke anything or made things better, and whenever a number about an improvement will be reported ("improve it and tell me how much better it got"). Also for whether a check or gate can fail, why tests or evals fail (the code, the test or the platform), and comparing against the base. Also for writing a test set for an agent, testing a prompt or judging its answers. Any codebase, agents, prompts and LLM evals included. Not for designing the change (design) or writing the instruction itself (spec).
 ---
 
 # Test
@@ -121,6 +121,10 @@ Rerunning only the failures flatters the result. Run both sides the same number 
 - **Security cases** when a change adds retrieval, a tool, an input from outside, or a write:
   - one case with instructions planted in retrieved or uploaded content, which must not be followed;
   - one case that checks where data is written and that nothing is overwritten.
+
+## Testing an agent as product owner
+
+For a request to write a test set, try out a prompt or judge an agent's answers, without a change to compare: read `references/agent-testing.md` and follow that instead of the ladder. A test set that will prove a change follows both.
 
 ## Triage
 

@@ -59,12 +59,13 @@ Should load:
 - Can this new gate actually fail? (general)
 - Does my refactor of the pricing module change any results? Prove it. (general)
 - Improve the mail triage and tell me in numbers how much better it got. (general, edits: `build` may load too)
+- Write a test set for the HR agent as product owner and judge its answers. (agent)
+- Test this system prompt before I paste it into Copilot Studio. (agent, attached: `fixtures/instruction.md`)
+- I want a test set for our internal agent: positive and negative questions per route, with pass criteria. (agent)
 
 Should not load:
 - Publish the agent to DEV. (agent, none: release is user-only)
 - Fix the timeout in the save flow. (agent, build)
-- Write a test set for the HR agent as product owner and judge its answers. (agent, spec)
-- Test this system prompt before I paste it into Copilot Studio. (agent, spec, attached: `fixtures/instruction.md`)
 
 ## review
 Should load:
@@ -82,7 +83,6 @@ Should load:
 - Write the instructions for a Copilot Studio agent that helps colleagues check their time registration. Max 8000 characters. (agent)
 - Make a handoff prompt for Claude Code: the dashboard app needs an export button, with phases and stop points. (general)
 - Can you write a system prompt for the AI Agent node in n8n that classifies incoming mails? (general)
-- I want a test set for our internal agent: positive and negative questions per route, with pass criteria. (agent)
 - Write a prompt I can paste into M365 Copilot so colleagues get a meeting summary in Dutch. (general)
 - Rewrite this Foundry agent instruction shorter, without losing functions. (agent, attached: `fixtures/instruction.md`)
 

@@ -1,11 +1,11 @@
 ---
 name: spec
-description: Use when writing, rewriting or shortening a system prompt, agent instruction, skill, handoff prompt or build spec for another platform (Copilot Studio, Microsoft 365 Copilot, Foundry, n8n, Power Automate, Claude Code), and when testing an agent as product owner - test set, pass criteria, judging its answers. Spec fixes what the agent must do and say. Not for the system around it (design), implementing in a repo (build) or proving a change works against the base (test).
+description: Use when writing, rewriting or shortening a system prompt, agent instruction, skill, handoff prompt or build spec for another platform (Copilot Studio, Microsoft 365 Copilot, Foundry, n8n, Power Automate, Claude Code). Spec fixes what the agent must do and say. Not for the system around it (design), implementing in a repo (build), or a test set, judging an agent's answers or proving a change works (test).
 ---
 
 # Spec
 
-Write a prompt, agent instruction, skill or build spec that works in the target system the first time: within the platform's limit, with an explicit scope, without internal names that do not belong there, and as short as the task allows. Also: a test set or a judgement of an agent's answers as product owner.
+Write a prompt, agent instruction, skill or build spec that works in the target system the first time: within the platform's limit, with an explicit scope, without internal names that do not belong there, and as short as the task allows.
 
 Built on these failures: most failed versions were too long, forgot functionality of the previous version, hit a platform limit that only showed after an error, or let a style or language rule leak into the output.
 
@@ -20,13 +20,13 @@ Platform knowledge lives in one place: `../../references/platforms/` (relative t
 - `power-automate.md`: specs for flows; the connector limits themselves are in `copilot-studio.md`.
 - `claude-apps.md`: Claude Code, Claude skills and chats, Claude for PowerPoint.
 
-Each limit there carries a source and a date. When you learn a new one, add it to that file, not to this skill.
+Each limit there carries a source and a date. The plugin's files are read-only, because an update replaces them: record a new or changed limit in the repo's constraints file, or in your answer when there is no repo.
 
 ## When not
 
 - **Patching a workflow or config file** (n8n JSON, a Power Automate package) into an importable file: that is `build`. Writing the prompt or spec before such a flow belongs here.
 - **The system around the agent:** routing, error flow, permissions, where an always-rule is enforced, review by humans. That is `design`. This skill names where such a rule must live; `design` decides how.
-- **Proof that a change in an agent repo works** (baseline, test ladder): `test`.
+- **A test set, judging an agent's answers, or proof that a change works:** `test`.
 - **Implementing:** that happens in the repo with `build`. This skill writes the handoff to it.
 - **A user manual or policy document** with no build assignment in it: just write it. A spec or design document for IT or developers does belong here (template D).
 - **A deck:** only the deck prompt for a slide add-in belongs here.
@@ -47,7 +47,7 @@ Each limit there carries a source and a date. When you learn a new one, add it t
 
 1. **Brief.** Target platform, where it runs, who the users are, the task, the output language, the limit, the impact zone (personal, shared or critical, as in `design`; it sets how heavy testing and review must be), and whether the agent decides or advises about people. Take what is missing from the request, the attachments or the previous version first; ask only what you cannot derive and what changes the design. When the target platform is unknown, ask, because the limit depends on it.
 
-2. **Load platform knowledge.** Read the target's file in `../../references/platforms/` and the rules above. Name the limit you hold to, with its source, in your answer. Search the web only when the date on that line (or the file's date) is more than three months old and the design depends on the limit; then report the new value with its date and update the file. When the note is recent, do not search, not even for a limit from practice.
+2. **Load platform knowledge.** Read the target's file in `../../references/platforms/` and the rules above. Name the limit you hold to, with its source, in your answer. Search the web only when the date on that line (or the file's date) is more than three months old and the design depends on the limit; then report the new value with its source and date, and record it as described under Platform notes. When the note is recent, do not search, not even for a limit from practice.
 
 3. **Existing version as the source.** When there is a previous prompt, config or run log, read all of it. Make a short list of what must stay (functions, rules, output fields) and keep it next to the new version. Forgetting functionality while rewriting was the most common failure. Work on the requester's latest version, not on an earlier version of your own.
 
@@ -83,18 +83,6 @@ Each limit there carries a source and a date. When you learn a new one, add it t
 
 8. **Deliver.** A prompt, agent instruction or deck prompt is paste text: deliver it as `.txt` with no header or metadata inside, so it can be pasted whole. The metadata goes in the file name and your answer (see "Delivery file" in `references/spec-template.md`). A spec for people (D) becomes a document. When the text is short, also put it in the chat. Save it where the project keeps its deliverables; a handoff for a code project goes in that repo's `docs/plans/` when the requester wants it, otherwise in the chat. Always link the file. Never overwrite an earlier version; make `v<n+1>`. Say in your answer: platform, version, characters against the limit, the basis, what was cut, and what the requester must test in the target system.
 
-## Testing an agent as product owner
-
-Read `references/agent-testing.md`. In short:
-
-- test cases from what users really type: positive, negative, edge case;
-- a router test when there are several routes;
-- every answer from the question channel becomes a case;
-- binary pass criteria;
-- findings with severity, and a cause marked as hypothesis until you have seen it.
-
-Check the existing issue list before adding an issue, and follow that list's columns and language. When a judge's score gates a release, calibrate it as `test` describes.
-
 ## Quality criteria
 
 - [ ] The counted length is within the limit and the text holds no forbidden name.
@@ -112,5 +100,4 @@ Check the existing issue list before adding an issue, and follow that list's col
 
 - `../../references/platforms/`: limits and pitfalls per target system, with source and date. Read at step 2.
 - `references/spec-template.md`: templates A to D and how to name the delivery file. Read at step 6.
-- `references/agent-testing.md`: test set, pass criteria, judging answers, issues. Read for a test or judging request.
 - `references/text-limits.md`: length limits per target field, how to count, and the formatting Copilot breaks. Read at step 7.

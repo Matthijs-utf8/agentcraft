@@ -1,6 +1,6 @@
 # DORA and ISAE
 
-DORA covers the EU financial sector, with the Netherlands as worked example; ISAE and SOC 2 are international standards. Outside the EU the same method applies: look up the local financial-sector ICT rules and record each article used in `sources.md`.
+DORA covers the EU financial sector, with the Netherlands as worked example; ISAE and SOC 2 are international standards. Outside the EU the same method applies: look up the local financial-sector ICT rules and record each article used in the document's own source list.
 
 State as of 1 November 2026.
 

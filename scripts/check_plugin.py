@@ -4,10 +4,11 @@
 
 Fails on a file type other than text and images, a file or folder that can run something, a manifest
 that declares hooks or servers, a mention of a script, and a named reference or skill file that does not exist.
-Also fails on a skill without its frontmatter or its Quality criteria section, a hard limit missing from the
-auto skill, and a version that differs between plugin.json and marketplace.json.
+Also fails on a skill without its frontmatter or without a body, a description that is not plain YAML, a user-only
+skill that the model may load, a changed hard limit, and a version that differs between plugin.json and marketplace.json.
 It covers the rules that apply to this plugin, not every rule of the directory.
 """
+import hashlib
 import json
 import re
 import sys
@@ -22,21 +23,14 @@ BANNED = {"hooks", "scripts", "node_modules", "hooks.json", ".mcp.json", ".lsp.j
           "package.json", "package-lock.json", "requirements.txt", "claude.md", "claude.local.md", "agents.md"}
 RUNS = {"hooks", "mcpServers", "lspServers", "monitors"}
 MAX_TEXT = 500 * 1024
-# The start of each line under "Hard limits" in the auto skill. Changing a limit means changing it here too, on purpose.
-AUTO_LIMITS = [
-    "These never happen inside this skill without a yes from the developer in this run:",
-    "- a GitHub push;",
-    "- opening or editing a PR;",
-    "- tagging a reviewer;",
-    "- publishing an agent",
-    "- anything in prod;",
-    "- a merge.",
-    "- A deploy to the shared test environment, and clicking consent cards, happen only when",
-    "- Repo rules that stop tests at a point",
-    "- These limits are instructions, not a lock.",
-    "- Run the repo's level-1 checks yourself before you stop",
-    "- In a cloud session the repo's hooks and deny rules may not run.",
-]
+USER_ONLY = {"release", "auto"}  # never loaded by the model itself
+REPO_FILES = {"CLAUDE.md", "REVIEW.md", "SKILL.md"}  # files of the user's repo, or a file name in general
+MIN_WORDS = 200  # a shorter skill body has lost its text
+# Fingerprint of the text that holds the hard limits. When you change a limit on purpose, put the new value here.
+LIMITS = {
+    "auto": (r"^## Hard limits\n(.*?)(?=^## |\Z)", "dfe5ddd0a031"),
+    "release": (r"^\d+\. (\*\*Hard limits hold without anyone watching\.\*\*.*?)$", "9ff0bbd4c217"),
+}
 
 
 def check(plugin):
@@ -62,8 +56,11 @@ def check(plugin):
         for m in re.findall(r"[\w./<>-]+\.(?:py|sh|mjs|js|ps1)\b", text):
             errors.append(f"{rel}: names the script {m}")
         skill = plugin.joinpath(*rel.parts[:2]) if rel.parts[0] == "skills" else plugin
-        for m in re.findall(r"`((?:\.\./)*(?:skills/[\w-]+/)?references/[\w./-]*|\.\./[\w-]+/SKILL\.md)`", text):
-            if not any((base / m).exists() for base in (f.parent, skill, plugin)):
+        for m in re.findall(r"`((?:\.\./)*(?:skills/[\w-]+/)?references/[\w./-]*|\.\./[\w-]+/SKILL\.md|[\w-]+\.md)`", text):
+            if m in REPO_FILES:
+                continue
+            platforms = plugin / "references/platforms"
+            if not any((base / m).exists() for base in (f.parent, skill, plugin, skill / "references", platforms)):
                 errors.append(f"{rel}: names {m}, which does not exist")
     if not files:
         errors.append("no files found: does the check still check anything?")
@@ -72,31 +69,34 @@ def check(plugin):
     return errors, len(files)
 
 
-def section(text, heading):
-    """The text under a `## heading`, up to the next one; empty when the heading is missing."""
-    m = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-    return m[1].strip() if m else ""
+def fingerprint(text, pattern):
+    """Of the hard limits in this skill, whatever the line breaks; empty when they are gone."""
+    m = re.search(pattern, text, re.M | re.S)
+    return hashlib.sha256(" ".join(m[1].split()).encode()).hexdigest()[:12] if m else ""
 
 
-def check_skills(plugin):
+def check_skills(plugin, limits=LIMITS):
     errors = []
     for folder in sorted(p for p in plugin.glob("skills/*") if p.is_dir()):
-        rel, f = f"skills/{folder.name}/SKILL.md", folder / "SKILL.md"
+        name, rel, f = folder.name, f"skills/{folder.name}/SKILL.md", folder / "SKILL.md"
         text = f.read_text(encoding="utf-8") if f.exists() else ""
-        m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+        m = re.match(r"---\n(.*?)\n---\n(.*)", text, re.S)
         meta = dict(re.findall(r"^([\w-]+):[ \t]*(.*)$", m[1], re.M)) if m else {}
-        if meta.get("name") != folder.name:
-            errors.append(f"{rel}: frontmatter has no name: {folder.name}")
+        if meta.get("name") != name:
+            errors.append(f"{rel}: frontmatter has no name: {name}")
         if not meta.get("description"):
             errors.append(f"{rel}: frontmatter has no description")
-        if not section(text, "Quality criteria"):
-            errors.append(f"{rel}: no Quality criteria section, or an empty one")
-        if folder.name == "auto":
-            lines = section(text, "Hard limits").splitlines()
-            errors += [f"{rel}: hard limit missing: {limit}" for limit in AUTO_LIMITS
-                       if not any(line.startswith(limit) for line in lines)]
-    if not (plugin / "skills/auto").is_dir():
-        errors.append("skills/auto: missing, so its hard limits were not checked")
+        elif re.search(r": | #|^[\"'\[{&*!|>%@`]", meta["description"]):
+            errors.append(f"{rel}: the description holds a colon, a # or a first character that breaks YAML")
+        if not m or len(m[2].split()) < MIN_WORDS:
+            errors.append(f"{rel}: the body has fewer than {MIN_WORDS} words")
+        if name in USER_ONLY and meta.get("disable-model-invocation") != "true":
+            errors.append(f"{rel}: must have disable-model-invocation: true, or the model starts it by itself")
+        if name in limits and (now := fingerprint(text, limits[name][0])) != limits[name][1]:
+            errors.append(f"{rel}: the hard limits changed or are gone (fingerprint {now or 'none'}); on purpose? "
+                          "Then update LIMITS in this script")
+    for name in sorted((USER_ONLY | set(limits)) - {p.name for p in plugin.glob("skills/*")}):
+        errors.append(f"skills/{name}: missing, so its limits were not checked")
     return errors
 
 
@@ -112,7 +112,7 @@ def check_versions(root):
 
 def self_test():
     """Each planted fault must be found, and a clean plugin must pass."""
-    faults = {"a.py": "x", "hooks/hooks.json": "{}", "x.md": "run `a/b.py`", "y.md": "see `references/none.md`",
+    faults = {"a.py": "x", "hooks/hooks.json": "{}", "x.md": "run `a/b.py`", "y.md": "see `references/none.md`", "w.md": "see `none.md`",
               "z.md": "#!/bin/sh", ".claude-plugin/plugin.json": '{"hooks": {}}'}
     for name, text in {"ok.md": "fine", **faults}.items():
         with tempfile.TemporaryDirectory() as d:
@@ -121,27 +121,33 @@ def self_test():
             f.write_text(text)
             assert bool(check(Path(d))[0]) == (name in faults), name
 
-    skill = "---\nname: {}\ndescription: d\n---\n## Quality criteria\n- [ ] x\n"
-    test, limits = skill.format("test"), "\n".join(AUTO_LIMITS)
-    auto = skill.format("auto") + f"## Hard limits\n{limits}\n## Next\n"
+    body = "word " * MIN_WORDS
+    limit = "## Hard limits\n- a push;\n- a merge.\n"
+    good = {"test": f"---\nname: test\ndescription: d\n---\n{body}",
+            **{n: f"---\nname: {n}\ndescription: d\ndisable-model-invocation: true\n---\n{limit}## Next\n{body}"
+               for n in USER_ONLY}}
+    pattern = LIMITS["auto"][0]
+    limits = {n: (pattern, fingerprint(good[n], pattern)) for n in USER_ONLY}
     with tempfile.TemporaryDirectory() as d:
         plugin = Path(d)
-        for name in ("test", "auto"):
-            (plugin / "skills" / name).mkdir(parents=True)
 
-        def errors(test=test, auto=auto):
-            (plugin / "skills/test/SKILL.md").write_text(test)
-            (plugin / "skills/auto/SKILL.md").write_text(auto)
-            return check_skills(plugin)
+        def errors(name="test", old="", new=""):
+            assert old in good[name], old
+            for n, text in good.items():
+                (plugin / "skills" / n).mkdir(parents=True, exist_ok=True)
+                (plugin / "skills" / n / "SKILL.md").write_text(text.replace(old, new) if n == name and old else text)
+            return check_skills(plugin, limits)
 
         assert not errors()
-        for bad in ("", test.replace("name: test", "name: x"), test.replace("description: d", "description:"),
-                    test.replace("- [ ] x\n", "")):
-            assert errors(test=bad), bad
-        for limit in AUTO_LIMITS:
-            assert errors(auto=auto.replace(limit, "")), limit
-        # A limit that only survives outside its section does not count.
-        assert errors(auto=auto.replace("## Hard limits", "## Notes"))
+        assert not errors("auto", "- a push;\n- a merge.", "- a push;\n\n- a  merge.")  # layout is not a change
+        for name, old, new in (
+                ("test", good["test"], ""), ("test", "name: test", "name: x"), ("test", "description: d", "description:"),
+                ("test", "description: d", "description: a: b"), ("test", body, "word"),
+                ("auto", "disable-model-invocation: true\n", ""), ("release", "invocation: true", "invocation: false"),
+                ("auto", "- a merge.\n", ""), ("auto", "- a push;", "- a push; not for a small change;"),
+                ("release", "## Hard limits", "## Notes")):
+            assert errors(name, old, new), (name, old, new)
+        assert check_skills(plugin, {**limits, "gone": (pattern, "")})
 
     with tempfile.TemporaryDirectory() as d:
         ours, market = Path(d) / "plugins/agentcraft/.claude-plugin", Path(d) / ".claude-plugin"

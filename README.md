@@ -7,7 +7,7 @@ Three ways in:
 | You | Start here |
 |---|---|
 | **Use Claude Code** | `/plugin marketplace add Matthijs-utf8/agentcraft`, then `/plugin install agentcraft@agentcraft`. Restart the session. Skills load by themselves when a task fits; call one directly with `/agentcraft:design`. |
-| **Use claude.ai** | Download the zip of a skill from [Releases](../../releases) and upload it under Settings, Capabilities, Skills. |
+| **Use claude.ai** | Download the zip of a skill from [Releases](../../releases) (all but `auto`, which needs the other skills) and upload it under Settings, Capabilities, Skills. |
 | **Want the method, not the tool** | Read [`framework/framework.md`](framework/framework.md): seven phases from idea to retirement, with what must be in place before each next step. |
 
 ## The skills
@@ -18,8 +18,8 @@ The skills hold for any stack and add rules for changes that go through a model:
 |---|---|---|
 | `design` | before a feature or a fix: impact zone, root cause, where the fix belongs, platform limits, error flow, security, known issues, test plan | automatically, or `/agentcraft:design` |
 | `build` | before and while changing something: foundation or patch, does it need to exist, the ripple checklist (what else must change with this edit) and the pack's build rules | automatically, or `/agentcraft:build` |
-| `test` | proving a change works: the cheap-to-expensive ladder, checks that can fail, a paired baseline, judge calibration, triage | automatically, or `/agentcraft:test` |
-| `spec` | writing a system prompt, agent instruction, skill, handoff or build spec for another platform, and testing an agent as product owner | automatically, or `/agentcraft:spec` |
+| `test` | proving a change works: the cheap-to-expensive ladder, checks that can fail, a paired baseline, judge calibration, triage; test sets and judging answers as product owner | automatically, or `/agentcraft:test` |
+| `spec` | writing a system prompt, agent instruction, skill, handoff or build spec for another platform | automatically, or `/agentcraft:spec` |
 | `risk-and-compliance` | only when asked or plainly legal: DPIA, AI Act risk class, GDPR basis, notification duties, rights of people affected, DORA, ISAE; every article sourced and dated | when asked, or `/agentcraft:risk-and-compliance` |
 | `release` | deploy to the test environment, the pull request, prod promotion | only `/agentcraft:release dev\|pr\|prod` |
 | `review` | reviewing a PR or diff, answering review comments, checking your own work; proposes the foundation when a change is one more patch | automatically, or `/agentcraft:review` |
@@ -108,7 +108,7 @@ Add a `CODEOWNERS` so that changes to tests and Claude's settings need their own
 
 - New platform limit: add it to the repo's constraints file. Add it to a pack only when it holds for any project on that stack.
 - New recurring failure: add it to the failure catalogue with the incident, described without names.
-- `python3 scripts/check_plugin.py` checks that the plugin holds only text and images, that every file it names exists, that no skill is empty, that `auto` still has all its hard limits and that both version numbers match. It runs on every pull request. `claude plugin validate` does not check the first. Changing a hard limit in `auto` means changing `AUTO_LIMITS` in the script too.
+- `python3 scripts/check_plugin.py` checks that the plugin holds only text and images, that every file it names exists, that no skill is empty, that `release` and `auto` only start when you call them, that their hard limits are unchanged and that both version numbers match. It runs on every pull request. `claude plugin validate` does not check the first. Changing a hard limit in `auto` or `release` means updating its fingerprint in the script too; the error names the new value.
 - `tests/triggers.md` holds prompts that should and should not load each skill, `release` and `auto` included; `tests/trigger_run.py` runs them. Run them after changing a description.
 
 ## Licence
@@ -117,4 +117,4 @@ Skills and scripts: MIT (`LICENSE`). Framework text: CC BY 4.0 (`LICENSE-content
 
 ## Release
 
-Bump `version` in `plugins/agentcraft/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, add a line to `CHANGELOG.md`, then push a tag `vX.Y.Z`. The release workflow runs the tests and attaches one zip per skill, built by `scripts/package_skills.py`.
+Bump `version` in `plugins/agentcraft/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, add a line to `CHANGELOG.md`, then push a tag `vX.Y.Z`. The release workflow runs the tests and attaches the skill zips, built by `scripts/package_skills.py`.

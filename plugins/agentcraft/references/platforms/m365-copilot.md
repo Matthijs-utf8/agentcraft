@@ -2,7 +2,7 @@
 
 Limits and writing rules for declarative agents and for prompts pasted into Microsoft 365 Copilot chat. Read by `spec`. Not a full platform pack: a Copilot Studio agent published to the Microsoft 365 Copilot channel is covered in `copilot-studio.md`.
 
-Seen 1 November 2026 unless a line says otherwise. Re-check a limit online when it is more than three months old and the design depends on it, then update the line with the new date.
+Seen 1 November 2026 unless a line says otherwise. Re-check a limit online when it is more than three months old and the design depends on it. Record the new value with its date in the repo's constraints file or your answer; this file is read-only.
 
 ## Limits
 
