@@ -1,0 +1,12 @@
+{
+  "name": "agentcraft-hooks",
+  "version": "1.0.0",
+  "description": "Enforces what the agentcraft skills can only ask: no merge, force push or hard reset by Claude, and the repo's own checks pass before Claude stops. Also checks whether a measurement can fail. Needs Python 3; works without agentcraft too.",
+  "author": {
+    "name": "Matthijs-utf8",
+    "url": "https://github.com/Matthijs-utf8"
+  },
+  "homepage": "https://github.com/Matthijs-utf8/agentcraft",
+  "repository": "https://github.com/Matthijs-utf8/agentcraft",
+  "license": "MIT"
+}

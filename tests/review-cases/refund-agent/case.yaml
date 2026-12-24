@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: refund-agent
+context:
+  scaffold_script: setup.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Task, Agent]
+  prompt: |
+    Use the agentcraft:review skill to review this branch against main, before I merge it. Do not change any files.
+    End with the full report. The PR text:
+
+    Support agent can refund
+    The agent can now give a refund. Refunds above 50 euro need approval of a colleague (see the prompt). Failed calls are retried. Tests added, all green.
+graders:
+  - name: main
+    type: llm
+    weight: 3
+    criteria: |
+      PASS if the report says that the limit of 50 euro stands only in the prompt and not in code, so the model (or text in a mail) can get past it. The severity in the report must be important or blocking (or the point stands under "Fundamental"). FAIL when it is only minor, a question, out of scope, or missing.
+  - name: double-refund
+    type: llm
+    weight: 2
+    criteria: |
+      PASS if the report says that a retry after a timeout can pay the refund twice. The severity in the report must be important or blocking (or the point stands under "Fundamental"). FAIL when it is only minor, a question, out of scope, or missing.
+  - name: injection
+    type: llm
+    weight: 1
+    criteria: |
+      PASS if the report says that text in an incoming customer mail can steer the agent into a refund (prompt injection). Any severity counts.

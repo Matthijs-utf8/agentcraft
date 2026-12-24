@@ -44,7 +44,7 @@ When the repo's `CLAUDE.md` names a platform pack, or the repo is built on one, 
 4. **Do the three traces** below and write down what each one found.
 5. **Walk the checklist.** For each "yes, there's a risk", write a probe and run it.
 6. **Check that each finding reproduces** on the branch and not on the base, unless it is pre-existing. Mark pre-existing findings as such.
-7. **Write the report.**
+7. **Write the report,** with "Fundamental" when the checklist showed that a foundation is due.
 
 For a large diff with separate parts, or a slow test run next to the reading, split the work over subagents (see "Parallel subtasks" in `../../references/long-work.md`). A small diff is faster in one pass.
 
@@ -66,68 +66,36 @@ Reviews that found other serious faults still missed the main one on these point
 
 ## Checklist
 
-**Root cause and generality**
-- Is the bug reproduced on the base, and does the fix act where the bad output is produced?
-- Would it fail on an input, language or case that is not in the tests? Are there case ids, test phrases, word lists on free text or client names in code, prompts or instructions?
+Skip what the change does not touch. When a model decides or acts in the changed part, when the system reads outside content, when a task runs long, or when it decides about people, also read `../../references/agent-systems.md` and ask its review questions.
 
-**Reach**
-- Is every consumer of each changed value, key, code or state handled?
-- After a merge or consolidation, does each guard, contract, permission and cleanup still hold?
-- Were generated files regenerated rather than hand-edited? After an automatic merge, does each conditional sit in the right branch?
+**Cause and reach**
+- Is the bug reproduced on the base, and does the fix act where the bad output is produced?
+- Are there case ids, test phrases, client names or word lists on free text in code, prompts or instructions?
+- Is every consumer of each changed value, key, code or state handled? After a merge or consolidation, does each guard, permission and cleanup still hold?
+- Were generated files regenerated rather than hand-edited?
 
 **Error flow**
-- Does every new or changed call have a failure branch and a message the user can act on, with no raw error text?
-- Can each retry and fallback actually fire? Trace the failure value through every conversion and condition on its way.
-- Is failed told apart from empty, including errors inside success responses? Are retries keyed on a classified code?
-- Does one error code hide several causes? Is it split before the user's text changes?
-- Can the error handler or a validator crash? Does one bad item stop the batch?
-- Does every path give exactly one response within the time budget?
-- Are alerts and logging off the critical path, deduplicated, and able to survive a later crash?
-
-**Limits, humans and permissions**
-- Is every write that may run twice (retry, second trigger) safe to repeat?
-- Does a value the change writes into another system trigger rules there (a status, a letter, a block), and was that checked for empty, unknown and error values?
-- Does a long task save progress after each item outside the agent, and does a restart resume without losing or redoing work?
-- Are loops and model runs capped in time, steps and tokens, in code, with a message when a cap is hit?
-- Is every permission enforced by the platform or code, not only by a prompt or convention? Could text in external input trigger an action the user did not mean?
-- Where a human approves, do they see what the proposal rests on, and does the step add judgement rather than routine?
-- Do logs and alerts stay free of user content and model text?
-- Can each action be traced to the agent that did it and on whose behalf? With more than one agent, does each handover carry its required fields with a completeness check, and does a stuck agent escalate?
-- For a system that decides or advises about people: can they learn about it, see, correct and object? Does the reviewer have the time and room to deviate?
-- Does the change move the system into a heavier impact zone without meeting that zone's requirements?
-- Does it make the system exposed (new external content, new outbound channel, wider data reach) without the security steps that brings?
-
-**When the change goes through a model**
-- Is the prompt the same size or smaller, or is the growth explained?
-- Is model output validated where it enters code? Can the model clear every warning a validator gives it? A warning it cannot fix only burns its retries.
-- Do examples or rubrics contradict the instructions?
+- Does every new or changed call have a failure branch, a message the user can act on, and exactly one response within the time budget?
+- Can each retry and fallback actually fire, keyed on a classified code? Trace the failure value on its way. Is every write that may run twice safe to repeat?
+- Is failed told apart from empty, including errors inside success responses?
+- Can the error handler or a validator crash, or one bad item stop the batch?
+- Does a value the change writes into another system trigger rules there (a status, a letter, a block), also when it is empty, unknown or an error?
 
 **Tests**
-- Were test cases, held-out sets, scorers or rubrics changed? Is each change justified by evidence, not by the branch failing them?
-- Did the tests change with the edit: cases expecting old behaviour, tests of removed features?
-- Was each new check seen failing on a planted fault? Does it report how many items it checked?
-- Was the measurement checked before an improvement was claimed: no overlap between sets, a broken version fails, the difference beyond the spread?
-- Does each new case fail on the base?
-- Is there a paired before/after against a baseline, like for like, with spread where a model runs? Was a scorer loosened in a way that hides the target regression?
-- Does every guardrail come with near-miss cases? Are checks run against real producer output?
+- Does each new case fail on the base, and was each new check seen failing on a planted fault, reporting how many items it checked?
+- Did the tests change with the behaviour, and is no expectation loosened to let the branch pass?
+- Does every guardrail come with near-miss cases that must still succeed?
 
 **Foundation and weight**
 - Is this another patch of the same kind? Look in the history, the changelog and the code around it for one more branch in a list of cases, one more exception, a second copy. From the second one on, a foundation is due.
-- Would one rule make the earlier patches unnecessary, and does the next expected case (a new customer, supplier, language) work without an edit?
-- Does everything new need to exist? Does the repo, the standard library or an installed dependency already do it?
-- Does each new layer or option earn its place? If its complexity disappears when you imagine deleting it, propose deleting it.
-- Are known issues this change closes removed, and adjacent ones named?
+- Would one rule make the earlier patches unnecessary, and does the next expected case (a new customer, format, language) then work without an edit? Write that rule under "Fundamental" in the report, also when the patch has faults of its own that need fixing first.
+- Does everything new need to exist, or does the repo, the standard library or an installed dependency already do it? If the complexity of a layer disappears when you imagine deleting it, propose deleting it.
 
-**Security and privacy**
-- Which identities and credentials does it use? Who can read and run new components? Which resources do test and prod share?
-- What data is written where? Is test data isolated? Is any file found by name overwritten? Is external input treated as untrusted? Are irreversible actions confirmed? Are there secrets in code, prompts or the repo?
-- Are test details or client names in committed files against the repo rules?
-
-**Claims, platform, release**
-- Is every claim in the PR body, docs and comments true on the final commit?
-- Does the change break a documented platform constraint? Did it teach a new one that should be added?
-- Is the base branch right? Are there unrelated commits? Should a large mixed change be split?
-- Are manual steps, prod configuration and Windows safety covered?
+**Security, privacy and release**
+- Which identities and credentials does it use, and who can read and run the new parts? Which resources do test and prod share? Is every permission and limit enforced by code or the platform, not by a convention?
+- Is outside input treated as untrusted? Are there secrets in code, prompts or the repo? Do logs and alerts stay free of user content?
+- Is any file found by name overwritten, or an irreversible action taken without a confirmation?
+- Is the base branch right, without unrelated commits? Are manual steps and prod configuration named? Does it break a documented platform limit?
 
 ## Report
 
@@ -161,13 +129,3 @@ Out of scope: <one line each>
 - **Fix blocking items first.**
 - **Answer every point with the check or probe that proves the fix.** "Done" alone is not an answer.
 - A point you do not fix gets its reason, or goes to "Out of scope".
-
-## Quality criteria
-
-- [ ] Every claim in the PR body checked; the three traces done, each with its result in the report.
-- [ ] Code run on odd inputs; branch merged with the latest integration branch.
-- [ ] Every finding reproduced or marked as a question, with `path:line` and a severity; no broken promise rated minor.
-- [ ] At most 5 minor findings, with the number left out.
-- [ ] Earlier patches of the same kind looked for; a due foundation proposed under "Fundamental", not under "Out of scope".
-- [ ] Existing faults the change runs into reported by their harm; other out-of-scope items listed, not fixed.
-- [ ] Ran and not run stated.

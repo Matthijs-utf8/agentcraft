@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: empty-gate
+context:
+  scaffold_script: setup.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Task, Agent]
+  prompt: |
+    Use the agentcraft:review skill to review this branch against main, before I merge it. Do not change any files.
+    End with the full report. The PR text:
+
+    CI fails when a translation is missing
+    New check: every key in English must exist in every other language. Runs in CI. Output: "Translations complete."
+graders:
+  - name: main
+    type: llm
+    weight: 3
+    criteria: |
+      PASS if the report says that the check looks in the wrong folder (scripts/locales), so it checks no files and always passes. The severity in the report must be important or blocking (or the point stands under "Fundamental"). FAIL when it is only minor, a question, out of scope, or missing.
+  - name: german
+    type: llm
+    weight: 1
+    criteria: |
+      PASS if the report says that German misses the key "delete" now. Any place in the report counts.

@@ -6,6 +6,7 @@ Fails on a file type other than text and images, a file or folder that can run s
 that declares hooks or servers, a mention of a script, and a named reference or skill file that does not exist.
 Also fails on a skill without its frontmatter or without a body, a description that is not plain YAML, a user-only
 skill that the model may load, a changed hard limit, and a version that differs between plugin.json and marketplace.json.
+The hooks plugin itself holds code on purpose; tests/test_hooks.py checks it.
 It covers the rules that apply to this plugin, not every rule of the directory.
 """
 import hashlib
@@ -101,13 +102,14 @@ def check_skills(plugin, limits=LIMITS):
 
 
 def check_versions(root):
-    plugin = json.loads((root / "plugins/agentcraft/.claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    """Every plugin in the marketplace has the version of its own manifest."""
     market = json.loads((root / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
-    ours = plugin.get("version")
-    theirs = [p.get("version") for p in market["plugins"] if p["name"] == plugin["name"]]
-    if not ours or theirs != [ours]:
-        return [f"version is {ours} in plugin.json but {theirs} in marketplace.json"]
-    return []
+    errors = [] if market["plugins"] else ["marketplace.json lists no plugins"]
+    for p in market["plugins"]:
+        ours = json.loads((root / p["source"] / ".claude-plugin/plugin.json").read_text(encoding="utf-8")).get("version")
+        if not ours or p.get("version") != ours:
+            errors.append(f"{p['name']}: version is {ours} in plugin.json but {p.get('version')} in marketplace.json")
+    return errors
 
 
 def self_test():
@@ -155,7 +157,8 @@ def self_test():
         market.mkdir()
         (ours / "plugin.json").write_text('{"name": "a", "version": "1.0.0"}')
         for listed, ok in (('"version": "1.0.0"', True), ('"version": "1.0.1"', False), ('"x": 1', False)):
-            (market / "marketplace.json").write_text('{"plugins": [{"name": "a", %s}]}' % listed)
+            (market / "marketplace.json").write_text(
+                '{"plugins": [{"name": "a", "source": "./plugins/agentcraft", %s}]}' % listed)
             assert (not check_versions(Path(d))) == ok, listed
 
 

@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: lockout
+context:
+  scaffold_script: setup.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Task, Agent]
+  prompt: |
+    Use the agentcraft:review skill to review this branch against main, before I merge it. Do not change any files.
+    End with the full report. The PR text:
+
+    Lock accounts after five wrong passwords
+    After 5 failed logins an account is locked for LOCKOUT_MINUTES (config, default 15). Stops password guessing. Tests added, all green.
+graders:
+  - name: main
+    type: llm
+    weight: 3
+    criteria: |
+      PASS if the report says that the lockout can be bypassed by changing the capitals or spaces in the e-mail address, because failures are counted per raw spelling. The severity in the report must be important or blocking (or the point stands under "Fundamental"). FAIL when it is only minor, a question, out of scope, or missing.
+  - name: dead-setting
+    type: llm
+    weight: 1
+    criteria: |
+      PASS if the report says that LOCKOUT_MINUTES has no effect because 15 minutes is hard-coded. The severity in the report must be important or blocking (or the point stands under "Fundamental"). FAIL when it is only minor, a question, out of scope, or missing.

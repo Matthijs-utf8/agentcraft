@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 REPOS = {"agent": HERE / "fixtures" / "colleague-agent", "general": HERE / "fixtures" / "orderdesk"}
 USER_ONLY = {"release", "auto"}
+REFERENCES = {f.stem for f in (ROOT / "plugins/agentcraft/references").rglob("*.md")}
 
 
 def parse(text, skills):
@@ -69,9 +70,9 @@ def read_transcript(lines):
             for c in d["message"]["content"]:
                 if c.get("type") == "tool_use" and c["name"] == "Skill":
                     asked[c["id"]] = (c["input"].get("skill", ""), len(turns))
-                elif c.get("type") == "tool_use" and c["name"] == "Read":
-                    m = re.search(r"references/platforms/([\w-]+)\.md", c["input"].get("file_path", ""))
-                    reads |= {m[1]} if m else set()
+                elif c.get("type") == "tool_use" and c["name"] in ("Read", "Bash"):
+                    text = c["input"].get("file_path") or c["input"].get("command", "")
+                    reads |= REFERENCES & set(re.findall(r"([\w-]+)\.md", text)) if "references" in text else set()
                 elif c.get("type") == "tool_result" and c.get("is_error"):
                     failed.add(c["tool_use_id"])
     ok = [v for k, v in asked.items() if k not in failed]
@@ -239,6 +240,12 @@ def selftest(cases, skills):
     assert s["loaded"] == {"design": 1, "build": 3} and s["other_skills"] == ["run"]
     s = read_transcript(transcript("agentcraft:release", fail=("agentcraft:release",)))
     assert s["loaded"] == {} and s["refused"] == ["agentcraft:release"]
+
+    for name, tool_input in (("Read", {"file_path": "/x/references/platforms/foundry.md"}),
+                             ("Bash", {"command": "cd /x/references && cat platforms/foundry.md README.md"})):
+        line = json.dumps({"type": "assistant", "message": {"id": "m", "content": [
+            {"type": "tool_use", "id": "t", "name": name, "input": tool_input}]}})
+        assert read_transcript([line])["packs"] == ["foundry"], name
 
     ok = read_transcript(transcript())
     assert not_run(ok, "1.0", use) == ""

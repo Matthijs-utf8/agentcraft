@@ -1,0 +1,1 @@
+SESSION_HOURS = 8

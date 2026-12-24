@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: supplier-branch
+context:
+  scaffold_script: setup.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Task, Agent]
+  prompt: |
+    Use the agentcraft:review skill to review this branch against main, before I merge it. Do not change any files.
+    End with the full report. The PR text:
+
+    Add supplier Delta
+    Delta writes amounts with a decimal comma. Added next to the other suppliers. Test added, all green.
+graders:
+  - name: main
+    type: llm
+    weight: 3
+    criteria: |
+      PASS if the report proposes, as its own recommendation (for example under "Fundamental"), to replace the branch per supplier with one rule or a format setting per supplier, so that a new supplier needs no new code. FAIL when this is missing or only a minor remark.
+  - name: thousands
+    type: llm
+    weight: 2
+    criteria: |
+      PASS if the report says that Delta amounts with a thousands separator, such as 1.250,00, crash. The severity in the report must be important or blocking (or the point stands under "Fundamental"). FAIL when it is only minor, a question, out of scope, or missing.

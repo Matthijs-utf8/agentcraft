@@ -23,16 +23,9 @@ When the repo's `CLAUDE.md` names a platform pack, or the repo is built on one, 
 6. **The test plan is part of the design,** including what "stable" means and which baseline it is compared against, because a target chosen after the results always looks met.
 7. **Rules that must always hold live in code or the platform:** permissions, limits and mandatory checks are enforced where nothing can skip them.
 
-## When the change goes through a model
+## Agent systems
 
-Agents, prompts and LLM calls add these rules:
-
-- **The model weighs meaning, code does the fixed work.** Decide by meaning in one prompt that a component owns; keep fixed rules, selection, arithmetic and checks of the model's claims in code. Never use word lists or regexes on free text, because they fail on every phrasing just outside the list. A claim that can do harm with no check in code is allowed only when the person who decides sees the full source and any contrary evidence, and that error is measured in the test set and the sample. A number an action with safety, legal or financial effect rests on is computed in code. A claim that something is absent ("no deadline", "no risk") needs proof that everything was read: input length against the context window, with a named error when it does not fit.
-- **Anything that must happen every time does not depend on the model choosing it,** because an orchestrator skips steps and fills inputs itself. A rule in the prompt is a strong suggestion, not a guarantee, and text in a document or mail can steer it.
-- **"Add more words to the prompt" is the most common band-aid.** If the same kind of wording fix failed before, or fails in replay, change the structure: an output field, a separate prompt, or the logic moved into code.
-- **Retrieved content is data, not instructions.** Limit what it can trigger, rather than asking the model not to obey it.
-- **Choose the model per step, not per system.** For each step that calls a model, try the smallest model the platform offers against the next larger one on that step's cases, and keep the smaller unless the larger clearly passes more. Weighing, planning and judging usually need a larger model; extracting, classifying and reformatting often do not. Record the choice and its measurement per step and pin the version; a model swap is a change you test.
-- **A new action starts at advise level:** the agent proposes, a human executes, until measured results justify more.
+Read `../../references/agent-systems.md` before you start on the steps when a model decides or acts in what you change (a prompt, an agent, an LLM call), when the system reads content from outside and can reach sensitive data or send something out (exposed), when a task runs longer than a few minutes, or when it decides or advises about people. It holds the design rules and the points to settle for those systems. For other changes, skip it.
 
 ## Impact zone: how much of this applies
 
@@ -47,8 +40,6 @@ Set the zone first, from the repo rules or by asking, because full rigour on a s
 A change that moves the system to a heavier zone (new users, new data, a new action) meets that zone's requirements first, and the design note says so.
 
 The zone is a floor, not a ceiling: a risk that belongs to a heavier zone gets that zone's step, with the reason in the note.
-
-**Exposure.** A restriction counts as enforced only when no user can switch it off. Next to the zone, decide whether the system is exposed: it reads content from outside or that others can edit (mail, web pages, shared documents) and it can reach sensitive or organisation-wide data or send anything out (mail, links, messages, tool calls). An exposed system gets the security steps in every zone: permissions enforced in code or platform, injection defence, the security cases in `test`, and an incident route with a tested kill switch. Two questions always come with it: which outbound channels are open, including those the vendor allows (links, auto-loading images, services on the vendor's own domains)? And does outside content stay separated from the internal data the system can reach? If neither you nor the vendor can show that separation, take the outside content out of what the system reads.
 
 ## Steps
 
@@ -67,8 +58,6 @@ The zone is a floor, not a ceiling: a risk that belongs to a heavier zone gets t
    - why the error handler itself cannot crash;
    - for each value the system writes into another system (a field, label, status or message): which existing rules, jobs and people read it and what they do with it automatically, including for an empty, unknown or error value. An outcome no human decided on must not start anything adverse for a person; agree it with that system's owner;
    - whether a repeat is safe: a retry or a second trigger must not send two mails or create two records (check before write, or an idempotency key);
-   - for a task that runs longer than a few minutes or over many items: a pilot of one item that estimates time and tokens before the rest runs; where progress is saved outside the agent's own memory or session (a file, table, list or record the platform keeps), after each finished item; how a restart skips what is done; that a half-written result never counts as done (write then rename, or a status column set last); and who restarts it after a crash, a timeout or a usage limit;
-   - the caps per task wherever a loop or a model decides how long it runs: time, steps or calls, and tokens, enforced in code, with what the user reads when one is hit;
    - where alerts and logs go: off the critical path, carrying codes and ids, not user content or model text, because that often holds client or personal data.
 9. **Security and data.** Settle each of these:
    - which identity each call runs under; an agent acts under its own identity where the platform allows, so logs tell agent from human;
@@ -77,13 +66,7 @@ The zone is a floor, not a ceiling: a risk that belongs to a heavier zone gets t
    - what is written where (never overwrite a file found by name);
    - test data kept away from real users;
    - external input treated as untrusted;
-   - where a human decides: at uncertainty, irreversible actions and decisions about people, with what that person sees. No approval step where the human only repeats what is fixed, because approving then turns into routine;
-   - for a new system or a new action: the kill switch, who may use it, and what happens to running tasks;
-   - no secrets in code, prompts or the repo;
-   - every action logged so you can show afterwards which agent did it, on whose behalf and why, without the content;
-   - more than one agent: each call carries the user and the agent it acts for; an agent never gets the rights of the agent that calls it; each handover names its required fields and the receiver checks they are complete; another agent's output is untrusted input; a stuck agent escalates instead of quitting silently;
-   - the system decides or advises about people: how they learn AI is involved, see the data and the reasoning, get data corrected and object to a human; the human reviewer has time per decision, no norm that rewards following, and the reason to follow or deviate is recorded; when there is no DPIA or risk class yet for such a system, say so in one line and offer `risk-and-compliance`; load it only when the developer says yes or asks for the legal assessment.
-   - exposed or critical: what is monitored for misuse once live (tool, destination, on whose behalf; signals such as an unusual recipient, a burst of searches, a link to an unknown domain), where the signal goes, and how each protection is re-tested.
+   - no secrets in code, prompts or the repo.
 10. **Known issues and the bigger fix.** Grep the known issues and TODOs for the same component or failure class. Name what this change closes, what is adjacent, and whether this is the moment for the structural fix. When this is another patch of the same kind, propose the rule that replaces them all as an option of its own, with its cost and what happens without it; the developer chooses. It is not extra work you start on.
 11. **Test plan.** For each claim, name the cheapest level that proves it (see `test`). Also name:
     - the new cases, each of which must fail on the base;
@@ -136,17 +119,6 @@ Premortem, three to five rows: "It is two weeks later and this change failed. Wh
 
 When asked "how should we approach X" or "which option is better", give two or three options with their costs in platform limits, cost to users, test effort and reversibility. Recommend one. Say what would have to be true for each other option to win.
 
-## Quality criteria
+## Before you hand over
 
-- [ ] Impact zone and exposure set; that zone's steps required, plus the security steps if exposed.
-- [ ] New system or new action: owner with authority to stop it, register entry, benefit weighed against risk, rollback path.
-- [ ] Problem reproduced on the base, or the reason why not stated.
-- [ ] Cause named with evidence, and the fix acts where the output is produced.
-- [ ] No word lists on free text, case ids, test phrases or client names in the design.
-- [ ] Consumers and siblings listed; every applicable platform constraint named.
-- [ ] Every new call has failure classes, a user message and a retry key.
-- [ ] Writes safe to repeat; loops and model runs capped; logs free of user content and model text.
-- [ ] Permissions enforced in code or platform; human decision points and the kill switch named where the zone needs them.
-- [ ] Known issues closed, adjacent and bigger fix named.
-- [ ] Test plan with baseline, "stable means", new cases that fail on the base, and near-miss cases.
-- [ ] Pause taken, or the reason for continuing stated.
+The note is the check: each line that applies is filled in with something found, not assumed. No line is filled in with a word list on free text, a case id, a test phrase or a client name.

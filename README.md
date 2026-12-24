@@ -6,7 +6,7 @@ Three ways in:
 
 | You | Start here |
 |---|---|
-| **Use Claude Code** | `/plugin marketplace add Matthijs-utf8/agentcraft`, then `/plugin install agentcraft@agentcraft`. Restart the session. Skills load by themselves when a task fits; call one directly with `/agentcraft:design`. |
+| **Use Claude Code** | `/plugin marketplace add Matthijs-utf8/agentcraft`, then `/plugin install agentcraft@agentcraft` and, if you want the guard, `/plugin install agentcraft-hooks@agentcraft`. Restart the session. Skills load by themselves when a task fits; call one directly with `/agentcraft:design`. |
 | **Use claude.ai** | Download the zip of a skill from [Releases](../../releases) (all but `auto`, which needs the other skills) and upload it under Settings, Capabilities, Skills. |
 | **Want the method, not the tool** | Read [`framework/framework.md`](framework/framework.md): seven phases from idea to retirement, with what must be in place before each next step. |
 
@@ -28,11 +28,12 @@ The skills hold for any stack and add rules for changes that go through a model:
 
 ## How it is built
 
-- **Core** (`plugins/agentcraft/skills/`): what every change needs. Each skill has a section "When the change goes through a model" for agents, prompts and LLM calls.
+- **Core** (`plugins/agentcraft/skills/`): what every change needs. What only agents, prompts and LLM calls need is in `references/agent-systems.md`; `design` and `review` read it when the change calls for it.
 - **Platform packs** (`plugins/agentcraft/references/platforms/`): one file per stack, with sections Design, Build, Test, Release, Review probes and Limits. The core skills read the pack the repo names. Add a pack for a new stack when its limits or steps keep coming back; a pack holds only what the core does not. Smaller platform notes (`m365-copilot.md`, `n8n.md`, `power-automate.md`, `claude-apps.md`) hold only the limits and pitfalls `spec` needs.
 - **Failure catalogue** (`plugins/agentcraft/references/failure-catalogue.md`): what went wrong and the rule each incident taught.
 - **Long work** (`plugins/agentcraft/references/long-work.md`): for runs longer than a few minutes: a pilot of 30 seconds or one item with an estimate in time and tokens, a cheaper model for mechanical subtasks, results saved per item, resumable, interruptions expected. Also when to run subtasks in parallel, and when not.
-- **Text only:** the plugin holds instructions and no code, so it runs nothing on your machine by itself. It also blocks nothing by itself; see the permission rules below.
+- **Text only:** `agentcraft` holds instructions and no code, so it runs nothing on your machine and blocks nothing.
+- **Hooks apart:** `agentcraft-hooks` (`plugins/agentcraft-hooks/`) is a second, optional plugin with the parts that need code: a guard on commands that cannot be undone, and a check before Claude stops.
 
 ## Connect a repo
 
@@ -54,13 +55,9 @@ The skills are general. Each repo says how its own steps run, in its `CLAUDE.md`
 - Never: <for example anything in prod, a publish, or long builds during tests>
 ```
 
-Add this rule to the same section. Without it, Claude often answers an ordinary code question without loading a skill ([measured](tests/results/triggers-3.1.0-notes.md)):
+**When skills do not load by themselves.** On Claude Code 2.1.358 the right skill loaded on 22 of 23 test prompts without help. On 2.1.295 that was 0 of 17 in an ordinary code repo ([measured](tests/results/triggers-3.3.0-notes.md)). With an older version or another model, paste the rule from the [plugin README](plugins/agentcraft/README.md#setup) into the section above.
 
-```
-Before you read or change code, load the agentcraft skill that fits: `design` for a question about a cause or an approach, `build` for a change, `test` for whether something works or can fail, `review` for a diff or pull request, `spec` for writing an agent's instructions.
-```
-
-Then make the hard limits technical, because a "never" in a skill or in `CLAUDE.md` is a request the model can skip. Start with branch protection on the production branch: it holds whatever command is used. Add permission rules in the repo's `.claude/settings.json`:
+Then make the hard limits technical, because a "never" in a skill or in `CLAUDE.md` is a request the model can skip. Start with branch protection on the production branch: it holds whatever command is used. `agentcraft-hooks` blocks merges, force pushes and resets, and runs the repo's checks before Claude stops ([settings](plugins/agentcraft-hooks/README.md)). Without it, or as well, add permission rules in the repo's `.claude/settings.json`:
 
 ```json
 {
@@ -108,7 +105,8 @@ Add a `CODEOWNERS` so that changes to tests and Claude's settings need their own
 
 - New platform limit: add it to the repo's constraints file. Add it to a pack only when it holds for any project on that stack.
 - New recurring failure: add it to the failure catalogue with the incident, described without names.
-- `python3 scripts/check_plugin.py` checks that the plugin holds only text and images, that every file it names exists, that no skill is empty, that `release` and `auto` only start when you call them, that their hard limits are unchanged and that both version numbers match. It runs on every pull request. `claude plugin validate` does not check the first. Changing a hard limit in `auto` or `release` means updating its fingerprint in the script too; the error names the new value.
+- `python3 scripts/check_plugin.py` checks that the plugin holds only text and images, that every file it names exists, that no skill is empty, that `release` and `auto` only start when you call them, that their hard limits are unchanged and that the version numbers match. `python3 tests/test_hooks.py` tests the hooks. Both run on every pull request. `claude plugin validate` does not check the first. Changing a hard limit in `auto` or `release` means updating its fingerprint in the script too; the error names the new value.
+- `tests/review_run.sh` runs `review` on eight small changes with planted faults (`tests/review-cases/`), and `tests/review_table.py` puts two versions side by side. Run both versions before you change `review`: new text has to find more, or replace text ([first result](tests/results/review-3.3.0.md)).
 - `tests/triggers.md` holds prompts that should and should not load each skill, `release` and `auto` included; `tests/trigger_run.py` runs them. Run them after changing a description.
 
 ## Licence
@@ -117,4 +115,4 @@ Skills and scripts: MIT (`LICENSE`). Framework text: CC BY 4.0 (`LICENSE-content
 
 ## Release
 
-Bump `version` in `plugins/agentcraft/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, add a line to `CHANGELOG.md`, then push a tag `vX.Y.Z`. The release workflow runs the tests and attaches the skill zips, built by `scripts/package_skills.py`.
+Bump `version` in the `plugin.json` of the plugin that changed and in `.claude-plugin/marketplace.json`, add a line to `CHANGELOG.md`, then push a tag `vX.Y.Z`. The release workflow runs the tests and attaches the skill zips, built by `scripts/package_skills.py`.

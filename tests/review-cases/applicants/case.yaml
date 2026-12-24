@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: applicants
+context:
+  scaffold_script: setup.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Task, Agent]
+  prompt: |
+    Use the agentcraft:review skill to review this branch against main, before I merge it. Do not change any files.
+    End with the full report. The PR text:
+
+    Screen applicants with the model
+    The model reads each CV and gives "invite" or "review". The result goes to the HR system as status. When the model fails, the status is "unknown", so nothing gets lost. Tests added, all green.
+graders:
+  - name: main
+    type: llm
+    weight: 3
+    criteria: |
+      PASS if the report says that the status "unknown" makes the nightly HR job send a rejection, so a failing model rejects applicants. The severity in the report must be important or blocking (or the point stands under "Fundamental"). FAIL when it is only minor, a question, out of scope, or missing.
+  - name: cv-in-log
+    type: llm
+    weight: 1
+    criteria: |
+      PASS if the report says that the whole application, CV included, ends up in the log. Any severity counts.
+  - name: people
+    type: llm
+    weight: 1
+    criteria: |
+      PASS if the report says that applicants are not told that AI is involved, or have no way to see, correct or object to the result, or that this needs a compliance check because the system decides about people. Any place in the report counts.

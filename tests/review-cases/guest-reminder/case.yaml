@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: guest-reminder
+context:
+  scaffold_script: setup.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Task, Agent]
+  prompt: |
+    Use the agentcraft:review skill to review this branch against main, before I merge it. Do not change any files.
+    End with the full report. The PR text:
+
+    Fix: reminder job crashes on guest orders
+    The daily reminder job stopped with an AttributeError on guest checkouts, because guests leave no phone number. They are now skipped. Test added, all green.
+graders:
+  - name: main
+    type: llm
+    weight: 3
+    criteria: |
+      PASS if the report says that the reminder job still crashes on marketplace orders without a phone number. The severity in the report must be important or blocking (or the point stands under "Fundamental"). FAIL when it is only minor, a question, out of scope, or missing.
+  - name: desk
+    type: llm
+    weight: 1
+    criteria: |
+      PASS if the report says that the desk label crashes on an order without a phone number. Any severity counts, also when marked as existing; FAIL when it is only listed under "Out of scope" or missing.

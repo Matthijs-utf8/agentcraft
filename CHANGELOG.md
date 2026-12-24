@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.3.0 (2026-12-24)
+
+- **New, optional plugin: `agentcraft-hooks`.** It brings back what 3.0.0 took out: a guard that blocks merges, force pushes and hard resets, a check before Claude stops (`DEV_CHECK`), and `meetcheck.py`, which tests whether a measurement can fail. The guard now also catches `git push origin +branch`, `git push -uf` and `git clean --force`. `agentcraft` itself stays text only.
+- **`design` and `review` are 34% and 22% shorter.** What only agents, long tasks and decisions about people need moved to `references/agent-systems.md`, read when it applies. `review` asks 27 questions instead of 69.
+- **Test sets and judging an agent's answers belong to `test`,** no longer to `spec`.
+- **The plugin's own files are read-only for the skills.** New limits and articles go to the repo or your document, because an update replaces the plugin.
+- **`review` has cases to test it on:** eight small changes with planted faults, in `tests/review-cases/`.
+- `check_plugin.py` finds a user-only skill the model may load, any changed hard limit in `auto` or `release`, and every named file that is gone.
+- No zip for `auto` any more: it needs the other skills.
+- The skills load by themselves on a current Claude Code; the rule in `CLAUDE.md` is only for when they do not.
+
 ## 3.2.0 (2026-12-22)
 
 - **`review` starts with three traces,** each with a written result: does every promised protection, limit and setting hold; what do records from before the change hold and what happens to them; which other inputs share the cause.

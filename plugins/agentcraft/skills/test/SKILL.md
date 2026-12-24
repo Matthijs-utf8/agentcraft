@@ -35,7 +35,7 @@ Take the zone from the design note (see `design`).
 
 When one class of input has severe consequences (an emergency, a gas leak), it gets its own recall target with about 30 cases of its own; an average that passes while that class is missed is a fail. For decisions about people, report the score per relevant group as well, with a maximum gap.
 
-Rules 1, 3, 4 and 9 hold in every zone: they cost little and catch the costliest mistakes. An exposed system (see `design`) also gets, in every zone, an injection case through the content it reads and a case on each outbound channel, including channels the vendor allows.
+Rules 1, 3, 4 and 9 hold in every zone: they cost little and catch the costliest mistakes. An exposed system (it reads outside content and can reach sensitive data or send something out; see `../../references/agent-systems.md`) also gets, in every zone, an injection case through the content it reads and a case on each outbound channel, including channels the vendor allows.
 
 ## First: the coverage map
 
@@ -72,7 +72,7 @@ Before you claim an improvement, check the measurement itself by running these f
 4. **Every unit test can fail:** break each function a test covers, once by returning nothing and once by a slightly wrong value. A test that stays green tests nothing. Check too that the runner finds every test file.
 5. **Larger than the spread:** measure three times. A difference smaller than the spread is not an improvement.
 
-Fix what these reject before the claim, not after. A check you did not run is reported as not run, never as passed. When a repo needs these checks often, put them in a script in that repo.
+Fix what these reject before the claim, not after. A check you did not run is reported as not run, never as passed. When a repo needs these checks often, make them run by themselves: with the `agentcraft-hooks` plugin installed, a `meetcheck.json` such as `{"measure": "<command that prints the score>", "subject": ["prompt.md"]}` in the repo root is enough; otherwise put them in a script in that repo.
 
 For an exposed or critical system, test that each protection you built cannot be bypassed: a filter, an age check, an approval step, a cap. A protection you have not tested is not listed as working.
 

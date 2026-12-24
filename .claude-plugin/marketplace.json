@@ -12,8 +12,19 @@
       "name": "agentcraft",
       "source": "./plugins/agentcraft",
       "description": "Design, build, test, release and review any software change, agents and LLM prompts included, with test sets for agents; spec writes agent instructions for other platforms; risk-and-compliance, on request, assesses GDPR, DPIA, the EU AI Act, DORA and ISAE with sourced articles. Platform packs for Copilot Studio and Azure AI Foundry, platform notes for M365 Copilot, n8n, Power Automate and Claude, plus auto: the whole pipeline twice, then a review request.",
-      "version": "3.2.0",
+      "version": "3.3.0",
       "category": "skill",
+      "author": {
+        "name": "Matthijs-utf8",
+        "url": "https://github.com/Matthijs-utf8"
+      }
+    },
+    {
+      "name": "agentcraft-hooks",
+      "source": "./plugins/agentcraft-hooks",
+      "description": "Enforces what the agentcraft skills can only ask: no merge, force push or hard reset by Claude, and the repo's own checks pass before Claude stops. Also checks whether a measurement can fail. Needs Python 3; works without agentcraft too.",
+      "version": "1.0.0",
+      "category": "hooks",
       "author": {
         "name": "Matthijs-utf8",
         "url": "https://github.com/Matthijs-utf8"

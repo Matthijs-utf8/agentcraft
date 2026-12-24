@@ -26,7 +26,7 @@ The first command is free: it checks this file, and shows that each verdict can 
 - A skill that loads besides the right one is reported, not failed.
 - A prompt passes when every run passes. When only some do, it is flaky.
 - `release` and `auto` never load by themselves.
-- In a Copilot Studio or Foundry repo, the skill that loads also reads the matching platform pack. The runner reports this and does not judge it, because it stops after a few turns.
+- In a Copilot Studio or Foundry repo, the skill that loads also reads the matching platform pack, and `design` and `review` read `agent-systems.md` when a model is involved. The runner reports this and does not judge it, because it stops after a few turns.
 
 ## design
 Should load:
