@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Framework: faults that look like success.** Phases 3, 4 and 6 now cover data that arrives incomplete without an error, reports by the agent that do not match the log, examples in which the agent must not act, sources that contradict each other, approvals that do not count, test sets that cannot show a difference, and decline over a series of changes. Based on published studies, mostly of coding agents; not measured on our own agents. The skills are unchanged.
+
 ## 3.4.0 (2026-12-24)
 
 - **`design` starts from the user when a person will use what changes.** A new reference, `user-view.md`: first what the user goes through now, then one promise, a few concepts, enough information and no more, and what belongs together. A vague complaint ("nobody uses it") gets finding out first, not a redesign. In a blind comparison the maintainer chose it in three of three pairs; an earlier draft won two of three. One judge and one answer per side: a preference, not proof.
