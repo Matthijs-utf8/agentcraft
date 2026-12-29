@@ -52,7 +52,7 @@ The zone is a floor, not a ceiling: a risk that belongs to a heavier zone gets t
 3. **Find the root cause.** Trace upstream one hypothesis at a time and change one variable per test. Check whether a setting governs the behaviour before adding code or prompt text. After three failed hypotheses or fixes, stop and question the design with the developer.
 4. **Choose the level.** Ladder, lightest first: a setting or configuration, a change to existing code or text, a new branch or input in an existing component, a new component, a new service or agent. The platform pack may refine this ladder.
 5. **Generality check.** Would the fix still be right for an input, language or case that is not in the tests? Is this the second patch of the same kind? Then design the mechanism instead. Does a heuristic already need exceptions? Then it is the wrong approach.
-6. **Reach.** Grep every consumer of each value, key, code or state you change, and every sibling with the same pattern. List them; the fix goes into the shared function. When merging components, list each one's guards, contracts, permissions and cleanup.
+6. **Reach.** Grep every consumer of each value, key, code or state you change, and every sibling with the same pattern. List them; the fix for those that are wrong goes into the shared function. When merging components, list each one's guards, contracts, permissions and cleanup.
 7. **Platform check.** Walk the pack's or the repo's limits and mark each one that applies.
 8. **Failure flow.** For each new or changed call, write down:
    - the failure classes: timeout, throttle, auth, empty versus failed, malformed output, an error inside a success response;

@@ -1,8 +1,15 @@
 # Changelog
 
-## Unreleased
+## 3.5.4 (2026-12-29)
 
-- **Framework: faults that look like success.** Phases 3, 4 and 6 now cover data that arrives incomplete without an error, reports by the agent that do not match the log, examples in which the agent must not act, sources that contradict each other, approvals that do not count, test sets that cannot show a difference, and decline over a series of changes. Based on published studies, mostly of coding agents; not measured on our own agents. The skills are unchanged.
+- **`build` tries new readers and settings the other way round when they are made.** Input in the wrong format is refused or reported, and what was right stays. A shared rule inherits what the old cases took for granted, such as a unit or a rounding, so one input that breaks each of these is run.
+- **Three rules in `build` have a limit.** Siblings are fixed when they are wrong, not because they look alike. Claude commits only when the developer, the repo rules, `auto` or a handover asks for it. A repo rule that is out of date is followed in its purpose, and Claude names it in the answer.
+- **`build` stays the same length** (1,612 words, was 1,619): repeated lines are gone.
+- **`agentcraft-hooks` 1.1.0: the check before Claude stops also covers committed work.** It used to skip a clean working tree, so a commit switched the check off. It needs a new hook at session start. A pull or a branch switch counts as changed work too.
+- `scripts/check_hooks.py` tests that hook in throwaway repos.
+- **Measured on drafts of `build`, not on this exact text.** Over 40 cases of our own there is no difference in total with 3.4.0: 188 against 187 of 200 runs pass. Two cases got better in every series (15 of 15 each, against 2 of 5 and 6 of 10), and Claude no longer commits unasked where it did before. The changes were partly drawn from those cases. A first draft let bad input replace good data; that is repaired.
+- **Tried and left out:** a rule in `build` that ordinary requests must still get through a new refusal. It did not help in two wordings.
+- **Framework: faults that look like success.** Phases 3, 4 and 6 now cover data that arrives incomplete without an error, reports by the agent that do not match the log, examples in which the agent must not act, sources that contradict each other, approvals that do not count, test sets that cannot show a difference, and decline over a series of changes. Based on published studies, mostly of coding agents; not measured on our own agents.
 
 ## 3.4.0 (2026-12-24)
 
