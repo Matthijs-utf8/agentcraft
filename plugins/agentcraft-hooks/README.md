@@ -5,7 +5,7 @@ Companion to the `agentcraft` plugin. That plugin holds text only, so it cannot 
 | Hook | What it does |
 |---|---|
 | Before a Bash command | Blocks a PR merge, `git reset --hard`, `git clean -f`, a force push and a push to the production branch. Asks before a `pac` command that names prod. |
-| Before Claude stops | With uncommitted changes, runs your checks. A failure sends Claude back, three times at most. Does nothing until you set `DEV_CHECK` or add a `meetcheck.json`. |
+| Before Claude stops | Runs your checks when there are uncommitted changes or committed work has changed since the start of the session or the last check, by a pull or a branch switch too. A failure sends Claude back, three times at most. The checks get 300 seconds. Does nothing until you set `DEV_CHECK` or add a `meetcheck.json`. |
 
 Install:
 

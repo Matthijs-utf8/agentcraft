@@ -17,7 +17,7 @@ Contents: 1 Root cause · 2 Reach · 3 Error flow · 4 Tests and evidence · 5 P
 ## 2. Reach: siblings and consumers
 
 - **Grep every consumer of a value you change.** A language guard set the conversation language but not the interface-text choice: one turn in two languages.
-- **Grep siblings with the same pattern and fix them in the shared function.** One guard was added to one of about 60 identical lookups. An escape existed in the web branch and not the SharePoint branch. A blank-text platform quirk was fixed in two flows, then a third one PR later. A contrast fix became a shared rule only after review found the same flaw in sibling blocks.
+- **Grep siblings with the same pattern and fix those that are wrong in the shared function.** One guard was added to one of about 60 identical lookups. An escape existed in the web branch and not the SharePoint branch. A blank-text platform quirk was fixed in two flows, then a third one PR later. A contrast fix became a shared rule only after review found the same flaw in sibling blocks.
 - **Merging or consolidating components keeps every per-component guard, contract, permission and cleanup.** Merging four flows into one: an error guard keyed on the shared flow id silently stopped all logging, the new flow was readable only by its creator, per-mode contracts were lost in the checker, old prod flows were left behind.
 - **Generated files are regenerated, never hand-merged;** after an automatic merge, check that conditional code landed in the right branch. An alert ended up under a branch whose condition never holds.
 

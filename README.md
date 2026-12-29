@@ -105,6 +105,7 @@ Add a `CODEOWNERS` so that changes to tests and Claude's settings need their own
 
 - New platform limit: add it to the repo's constraints file. Add it to a pack only when it holds for any project on that stack.
 - New recurring failure: add it to the failure catalogue with the incident, described without names.
+- `python3 scripts/check_hooks.py` runs the check before Claude stops in throwaway repos: when it must run, and when it must stay quiet.
 - `python3 scripts/check_plugin.py` checks that the plugin holds only text and images, that every file it names exists, that no skill is empty, that `release` and `auto` only start when you call them, that their hard limits are unchanged and that the version numbers match. It runs on every pull request. `claude plugin validate` does not check the first. Changing a hard limit in `auto` or `release` means updating its fingerprint in the script too; the error names the new value.
 
 ## Licence
@@ -113,4 +114,4 @@ Skills and scripts: MIT (`LICENSE`). Framework text: CC BY 4.0 (`LICENSE-content
 
 ## Release
 
-Bump `version` in the `plugin.json` of the plugin that changed and in `.claude-plugin/marketplace.json`, add a line to `CHANGELOG.md`, then push a tag `vX.Y.Z`. The release workflow runs the check and attaches the skill zips, built by `scripts/package_skills.py`.
+Bump `version` in the `plugin.json` of the plugin that changed and in `.claude-plugin/marketplace.json`, add a line to `CHANGELOG.md`, then push a tag `vX.Y.Z`. The release workflow runs both checks and attaches the skill zips, built by `scripts/package_skills.py`.
